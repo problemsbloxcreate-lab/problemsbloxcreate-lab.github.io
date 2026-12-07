@@ -45,7 +45,7 @@
   // JESTER DREAMS (programa de TESTE): "Jester" sai do mesmo canto e cada letra vai para o seu lugar; depois "Dreams" aparece com
   // as cores do arco-íris bem claras, e um selo "em testes". O resto (logo, barra, o que está carregando) é igual aos outros.
     // CELESTE: título da tela única em linguagem simples ("Abrindo o Animador"), igual na saída do menu
-  const TITULO = (p => { const L = [['/animador/', 'o Animador'], ['/editor/', 'o Editor'], ['/modelador/blockbench', 'o Blockbench'], ['/modelador/', 'o Modelador'], ['/shorts/', 'os Shorts'], ['/publicacoes/', 'as Publicações'], ['/preparativos/', 'o Preparativos'], ['/cerebro/', 'o Cérebro'], ['/musicas/', 'as Músicas'], ['/jester/', 'o Jester Dreams']].find(([k]) => p.startsWith(k)); return L ? 'Abrindo ' + L[1] : 'Abrindo o Estúdio'; })(location.pathname);
+  const TITULO = (p => { const L = [['/animador/', 'o Animador'], ['/editor/', 'o Editor'], ['/modelador/blockbench', 'o Blockbench'], ['/modelador/', 'o Modelador'], ['/shorts/', 'os Shorts'], ['/publicacoes/', 'as Publicações'], ['/preparativos/', 'o Preparativos'], ['/cerebro/', 'o Cérebro'], ['/musicas/', 'as Músicas'], ['/aurora/', 'o Projeto Aurora'], ['/jester/', 'o Jester Dreams']].find(([k]) => p.startsWith(k)); return L ? 'Abrindo ' + L[1] : 'Abrindo o Estúdio'; })(location.pathname);
   const nomeHtml = () => true ? `<div class="ep-nm">${esc(TITULO)}</div>`
     : `<div class="ep-nm ep-jd"><span class="ep-jd-j">${[...'Jester'].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('')}</span><span class="ep-jd-d">Dreams</span></div><div class="ep-jd-selo">EM TESTES</div>`;
   root.classList.add('estudio-trancado');
