@@ -26,12 +26,13 @@
    Ao virar o dia, o que não é erro sai; os erros ficam 7 dias; limite de ~700 linhas / 400 mil letras.
    RELATÓRIO: "Gerar relatório de suporte" (menu da conta, em todos os programas) baixa um .md para OUTRO chat do Claude ler sem contexto:
    o que é o Estúdio, versão, navegador e tela, e o diário com os erros primeiro. E-mail mascarado como na ADM; tokens de login, passes, chaves, senhas e assinaturas de link não entram. */
-window.EstudioVersao ||= { nome: '2.19', apelido: 'Rainbow Candy', em: '07/12/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
+window.EstudioVersao ||= { nome: '3.0', apelido: 'Margarida', em: '07/12/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
   /* NOVIDADES (o selo do canto abre este painel; pedido da dona, 10/11/2026). Ao lançar uma versão nova, troque o nome e esta lista. */
   /* VERSÃO ÚNICA (Celeste, 11/11/2026): este nome vale para o Estúdio TODO (todos os programas seguem a mesma numeração). Ao publicar uma versão nova,
      a notificação aparece em qualquer página com Atualizar / Fechar (atualizar é opcional). Ponha  importante: true  aqui quando a versão
      consertar algo sério: a notificação volta a cada abertura até a pessoa atualizar. */
   novidades: [
+    ['3.0 · Margarida', ['Menu novo: os programas no meio da tela, Meus projetos numa faixa embaixo e, no lugar da barra de cima, duas ilhas de vidro nos cantos.', 'Saíram do menu o Calendário, o Clima, o Ateliê, o Publicações e o Cenários (os três continuam dentro do Animador e do Preparativos).', 'Fundo novo de margaridas.', 'Carregamento com barra de progresso e no seu tema: claro no claro, escuro no escuro.']],
     ['Projeto Aurora (2.19)', ['Programa novo em BETA: Projeto Aurora, para animar em PNGTuber, com cenários do Blender.', 'Telas de carregamento: a porcentagem anda no ritmo do tempo que o programa costuma levar neste computador (não fica mais parada em 80%) e a frase diz o passo de verdade; se demorar mais que o normal, ela avisa.', 'Abrir um programa ficou mais rápido: o acesso usa o passe do Google já guardado em vez de pedir um novo toda vez.']],
     ['Rainbow Candy (2.18)', ['A versão ganhou nome: Rainbow Candy, junto do número em todo lugar.', 'O selo da versão fica fixo no canto de baixo à direita, também nas telas de carregamento. Clicar nele pergunta se quer gerar o relatório de erro.', 'Painéis do menu (perfil, nuvem, espaço do navegador, clima e novidades) abrem e fecham com a mesma animação, e todos têm o X vermelho no mesmo lugar.', 'Apagar pasta: Cancelar cinza e Apagar pasta em vermelho; os itens voltam para o menu.', 'ADM: a barra lateral vai até o fundo, o X vermelho fica no canto e Conversas saiu.', 'Fundo novo de doces na ADM › Fundo.', 'Atualizar todos os sites: o menu fica desfocado com o carregamento dizendo que está atualizando.']],
     ['Grade de programas (2.17)', ['O Início da grade de programas voltou a ser uma casinha.']],
@@ -591,6 +592,22 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
 #estudio-porta.m2,html[data-tema="claro"] #estudio-porta.m2{background:#000!important;--pt-tx:#f5f5f7!important;--pt-tx2:rgba(235,235,245,.66)!important}
 html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260px 260px at 50% calc(50% - 64px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 30%,transparent),transparent 72%)!important}
 #estudio-porta.m2 .ep-lg:not(.ep-prog) .ep-cam{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+
+/* ===== CARREGAMENTO 3.0 · Margarida (pedido da dona, 07/12/2026): BARRA de progresso no lugar do anel e o TEMA da pessoa
+   (claro no claro, escuro no escuro; antes era preto nos dois). Ícone, nome, barra fina de 240x4 e "54% · o passo". O motor
+   (EstudioProgresso) continua o mesmo: ele põe a largura em [data-ep-barra]. ===== */
+html body #estudio-porta.m2{background:#151517!important;--pt-tx:#f5f5f7!important;--pt-tx2:rgba(235,235,245,.64)!important;--pt-ac:#5cc4ff;--pt-tr:rgba(255,255,255,.14)}
+html[data-tema="claro"] body #estudio-porta.m2,html[data-tema="claro"] #estudio-porta.m2{background:#f5f5f7!important;--pt-tx:#1d1d1f!important;--pt-tx2:rgba(60,60,67,.72)!important;--pt-ac:#0a74c9;--pt-tr:rgba(0,0,0,.1)}
+html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260px 260px at 50% calc(50% - 64px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 16%,transparent),transparent 72%)!important}
+html body #estudio-porta.m2 .ep-lg{margin:0!important}html body #estudio-porta.m2 .ep-lg::before{display:none!important}
+html body #estudio-porta.m2 .ep-lg:not(.ep-prog) .ep-cam{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+html body #estudio-porta.m2 .ep-nm{margin:20px 0 0!important;color:var(--pt-tx)!important}
+html body #estudio-porta.m2 .ep-br{display:block!important;grid-column:1/-1;justify-self:center;position:relative;width:240px!important;height:4px!important;margin:16px 0 10px!important;padding:0!important;border:0!important;border-radius:2px!important;background:var(--pt-tr)!important;overflow:hidden!important;box-shadow:none!important}
+html body #estudio-porta.m2 .ep-br::before,html body #estudio-porta.m2 .ep-br::after{display:none!important}
+html body #estudio-porta.m2 .ep-br>i{display:block!important;height:100%!important;width:0;min-width:2%;background:var(--pt-ac)!important;border-radius:2px!important;transition:width .3s ease!important;animation:none!important}
+html body #estudio-porta.m2.ep-erro .ep-br>i{background:#ff453a!important}
+html body #estudio-porta.m2 :is(.ep-nm,.ep-m,.ep-pc){text-shadow:none!important}
+@media (prefers-reduced-motion:reduce){html body #estudio-porta.m2 .ep-br>i{transition:none!important}}
 `;
   (document.head || root).appendChild(st);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

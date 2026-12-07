@@ -159,6 +159,22 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
 #estudio-porta.m2,html[data-tema="claro"] #estudio-porta.m2{background:#000!important;--pt-tx:#f5f5f7!important;--pt-tx2:rgba(235,235,245,.66)!important}
 html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260px 260px at 50% calc(50% - 64px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 30%,transparent),transparent 72%)!important}
 #estudio-porta.m2 .ep-lg:not(.ep-prog) .ep-cam{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+
+/* ===== CARREGAMENTO 3.0 · Margarida (pedido da dona, 07/12/2026): BARRA de progresso no lugar do anel e o TEMA da pessoa
+   (claro no claro, escuro no escuro; antes era preto nos dois). Ícone, nome, barra fina de 240x4 e "54% · o passo". O motor
+   (EstudioProgresso) continua o mesmo: ele põe a largura em [data-ep-barra]. ===== */
+html body #estudio-porta.m2{background:#151517!important;--pt-tx:#f5f5f7!important;--pt-tx2:rgba(235,235,245,.64)!important;--pt-ac:#5cc4ff;--pt-tr:rgba(255,255,255,.14)}
+html[data-tema="claro"] body #estudio-porta.m2,html[data-tema="claro"] #estudio-porta.m2{background:#f5f5f7!important;--pt-tx:#1d1d1f!important;--pt-tx2:rgba(60,60,67,.72)!important;--pt-ac:#0a74c9;--pt-tr:rgba(0,0,0,.1)}
+html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260px 260px at 50% calc(50% - 64px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 16%,transparent),transparent 72%)!important}
+html body #estudio-porta.m2 .ep-lg{margin:0!important}html body #estudio-porta.m2 .ep-lg::before{display:none!important}
+html body #estudio-porta.m2 .ep-lg:not(.ep-prog) .ep-cam{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+html body #estudio-porta.m2 .ep-nm{margin:20px 0 0!important;color:var(--pt-tx)!important}
+html body #estudio-porta.m2 .ep-br{display:block!important;grid-column:1/-1;justify-self:center;position:relative;width:240px!important;height:4px!important;margin:16px 0 10px!important;padding:0!important;border:0!important;border-radius:2px!important;background:var(--pt-tr)!important;overflow:hidden!important;box-shadow:none!important}
+html body #estudio-porta.m2 .ep-br::before,html body #estudio-porta.m2 .ep-br::after{display:none!important}
+html body #estudio-porta.m2 .ep-br>i{display:block!important;height:100%!important;width:0;min-width:2%;background:var(--pt-ac)!important;border-radius:2px!important;transition:width .3s ease!important;animation:none!important}
+html body #estudio-porta.m2.ep-erro .ep-br>i{background:#ff453a!important}
+html body #estudio-porta.m2 :is(.ep-nm,.ep-m,.ep-pc){text-shadow:none!important}
+@media (prefers-reduced-motion:reduce){html body #estudio-porta.m2 .ep-br>i{transition:none!important}}
 `;
   (document.head || root).appendChild(st);
 

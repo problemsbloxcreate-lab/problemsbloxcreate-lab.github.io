@@ -1537,6 +1537,38 @@ html.cel.ip[data-tema="claro"] body #menu #grid .card.pasta-b .pasta-mini .vazia
 /* busca (aparece ao digitar): por cima, centralizada */
 html.cel.ip body #menu #prog-busca:not([hidden]){background:var(--elevado,#242428)!important;backdrop-filter:none!important;box-shadow:0 12px 40px rgba(0,0,0,.45)!important;position:fixed!important;top:calc(var(--ip-barra) + 12px)!important;left:50%!important;transform:translateX(-50%)!important;z-index:35!important;width:min(520px,90vw)!important;margin:0!important}
 
+
+/* ===================== MENU 3.0 · Margarida (pedido da dona, 07/12/2026; plano visual aprovado: opção 1) =====================
+   - Sem a barra de cima: duas ILHAS de vidro flutuando nos cantos (logo + nome + ADM à esquerda; busca, tema, nuvem, computador e foto à direita).
+   - Ícones dos programas CENTRALIZADOS no meio da tela, como no primeiro menu. Saem a hora grande, o Calendário e o Clima.
+   - "Meus projetos" vira uma FAIXA de vidro com cartões lado a lado, entre os ícones e o dock (rola para o lado).
+   Vale só com o menu na tela (:has(#menu:not([hidden]))); a ADM e as outras telas ficam como estavam. */
+html.cel.ip:has(#menu:not([hidden])) body #top{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important;padding:14px 16px!important;align-items:flex-start!important;pointer-events:none}
+html.cel.ip:has(#menu:not([hidden])) body #top>*{pointer-events:auto}
+html.cel.ip:has(#menu:not([hidden])) body #top .brand{height:44px!important;padding:0 14px 0 10px!important;border-radius:22px!important;background:var(--vidro-ilha)!important;border:1px solid var(--linha)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 8px 30px rgba(0,0,0,.16)!important;align-items:center!important;gap:8px!important}
+html.cel.ip:has(#menu:not([hidden])) body #top .brand .logo{width:28px!important;height:28px!important}
+html.cel.ip:has(#menu:not([hidden])) body #top .ip-ilha-dir{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 8px;border-radius:22px;background:var(--vidro-ilha);border:1px solid var(--linha);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 8px 30px rgba(0,0,0,.16)}
+html.cel.ip:has(#menu:not([hidden])) body #top .ip-ilha-dir :is(.mn-lupa,.tema-bt){margin:0!important}
+html.cel{--vidro-ilha:rgba(28,28,32,.58)}html.cel[data-tema="claro"]{--vidro-ilha:rgba(255,255,255,.66)}
+html.cel:not(.ip) body #top .ip-ilha-dir,html.cel.ip:not(:has(#menu:not([hidden]))) body #top .ip-ilha-dir{display:contents}
+/* área: tudo no meio, de cima para baixo: ícones, depois Meus projetos; o dock embaixo */
+html.cel.ip:has(#menu:not([hidden])) body #menu .mn-area{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:clamp(20px,4vh,44px)!important;height:calc(100vh - 0px)!important;padding:76px 32px 116px!important;margin:0!important;box-sizing:border-box!important;grid-template-columns:none!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu .ip-wid{display:contents!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu :is(.ip-ola,#g-est){display:none!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu .mn-progs{order:1!important;flex:none!important;width:auto!important;max-width:min(1240px,100%)!important;margin:0!important;padding:0!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu .mn-progs>.mn-grupo{padding:0!important;margin:0!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu .mn-progs .progs-cab{justify-content:center!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #grid{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:18px 8px!important;grid-template-columns:none!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #grid>.card{flex:0 0 clamp(104px,8.4vw,124px)!important;width:auto!important}
+/* Meus projetos: faixa de vidro, cartões lado a lado */
+html.cel.ip:has(#menu:not([hidden])) body #menu #recentes{order:2!important;display:block!important;position:static!important;width:min(1040px,100%)!important;height:auto!important;max-height:none!important;flex:none!important;margin:0!important;padding:12px 14px 14px!important;border-radius:18px!important;background:var(--vidro-ilha)!important;border:1px solid var(--linha)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 8px 30px rgba(0,0,0,.16)!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #recentes[hidden]{display:none!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #recentes .progs-cab{margin:0 0 10px!important;padding:0 2px!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #rec{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:calc((100% - 40px) / 5)!important;grid-template-rows:auto!important;gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;height:auto!important;padding:0 0 2px!important;scrollbar-width:thin;scroll-snap-type:x proximity}
+html.cel.ip:has(#menu:not([hidden])) body #menu #rec>*{scroll-snap-align:start;min-width:0!important;width:auto!important;margin:0!important}
+html.cel.ip:has(#menu:not([hidden])) body #menu #rec>.mp .onde{display:none!important}
+@media (max-width:900px){html.cel.ip:has(#menu:not([hidden])) body #menu #rec{grid-auto-columns:calc((100% - 20px) / 3)!important}}
+@media (max-height:700px){html.cel.ip:has(#menu:not([hidden])) body #menu .mn-area{gap:16px!important;padding-top:68px!important}}
 /* canto da versão (23/11/2026): fixo embaixo à direita, ADM colado no número; some quando o menu não está na tela */
 /* CABEÇALHO DO MENU (pedido da dona, 23/11/2026): o calendário (data e hora) saiu do cabeçalho (a hora grande e o bloco Calendário continuam no menu);
    botões da direita com o mesmo tamanho (32 px), o mesmo espaço entre eles (8 px) e o desenho centralizado */
@@ -1573,6 +1605,22 @@ html.cel body #top .brand .logo:has(>svg.ep-logo-p){border-radius:0!important;ov
 html.cel body #top .brand .logo>svg.ep-logo-p{filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 /* ENTRADA E SAÍDA DO MENU: fundo PRETO nos dois temas (o texto fica claro) */
 html.cel:not(.x) body :is(.login,#saida),html.cel[data-tema="claro"]:not(.x) body :is(.login,#saida){background:#000!important;--anel-c:#f5f5f7;--texto:#f5f5f7;--texto-2:rgba(235,235,245,.66);color:#f5f5f7}
+
+/* ENTRADA E SAÍDA DO MENU 3.0 (07/12/2026): mesma tela dos programas: tema da pessoa (claro no claro), ícone, nome, BARRA de progresso e "% · passo" */
+html.cel:not(.x) body :is(.login,#saida){background:#151517!important;--anel-c:#f5f5f7;--texto:#f5f5f7;--texto-2:rgba(235,235,245,.64);--pt-ac:#5cc4ff;--pt-trilho:rgba(255,255,255,.14);color:#f5f5f7}
+html.cel[data-tema="claro"]:not(.x) body :is(.login,#saida){background:#f5f5f7!important;--anel-c:#1d1d1f;--texto:#1d1d1f;--texto-2:rgba(60,60,67,.72);--pt-ac:#0a74c9;--pt-trilho:rgba(0,0,0,.1);color:#1d1d1f}
+html.cel[data-tema="claro"]:not(.x) body :is(.login,#saida)::before{background:radial-gradient(260px 260px at 50% calc(50% - 70px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 16%,transparent),transparent 72%)!important}
+html.cel:not(.x) body :is(.login .lcard .logo,#saida .ep-lg)::before{display:none!important}
+html.cel:not(.x) body :is(.login .lcard .logo,#saida .ep-lg){margin:0 auto!important}
+html.cel:not(.x) body :is(.login .lcard h1,#saida .ep-nm){margin:20px 0 0!important}
+html.cel:not(.x) body .login .msg{flex-wrap:wrap!important}
+html.cel:not(.x) body .login .msg .ep-det{display:block!important;flex:0 0 240px!important;width:240px!important;height:4px!important;margin:16px auto 10px!important;border-radius:2px!important;background:var(--pt-trilho)!important;overflow:hidden!important;border:0!important;animation:none!important}
+html.cel:not(.x) body .login .msg .ep-det>i{display:block!important;height:100%!important;width:0;min-width:2%;background:var(--pt-ac)!important;border-radius:2px!important;transition:width .3s ease!important}
+html.cel:not(.x) body .login .msg .ep-pc2 b{color:var(--texto)!important}
+html.cel:not(.x) body #saida .ep-br{display:block!important;width:240px!important;height:4px!important;margin:16px auto 10px!important;border-radius:2px!important;background:var(--pt-trilho)!important;overflow:hidden!important}
+html.cel:not(.x) body #saida .ep-br>i{display:block!important;height:100%!important;background:var(--pt-ac)!important;border-radius:2px!important}
+html.cel:not(.x) body :is(.login,#saida) :is(h1,.ep-nm,.ep-m,.msg){text-shadow:none!important}
+html.cel body :is(.login .lcard .logo)>svg.ep-logo-p{filter:drop-shadow(0 6px 14px rgba(0,0,0,.22))}
 /* ÍCONES DOS PROGRAMAS MAIORES (eram 58-74 px; agora 72-96 px), a grade acompanha */
 html.cel.ip{--ip-ic:clamp(72px,6.2vw,96px)}
 html.cel.ip body #menu #grid{grid-template-columns:repeat(auto-fill,minmax(clamp(108px,9vw,132px),1fr))!important}
@@ -2011,7 +2059,8 @@ const MSG_PADRAO = { boasVindas: 'Bem-vindo(a) de volta à equipe do Problems! E
    A ADM › Fundo escolhe a primeira (padrão), aleatória ou slideshow; vídeo não entra mais no fundo nem nos cartões. */
 const FOTO_MONTANHA = { tipo: 'imagem', src: '/fundo-montanha.jpg', x: 50, y: 40, zoom: 1, blur: 0, nome: 'Montanha (Celeste)', credito: 'Rohit Tandon · Unsplash' }; // 2.0 Celeste (11/11/2026): Ama Dablam, Nepal; licença do Unsplash (uso livre)
 const FOTO_OFICIAL = { tipo: 'imagem', src: '/fundo-doces-oficial.jpg', x: 50, y: 66, zoom: 1, blur: 0, nome: 'Doces (oficial do Estúdio)', credito: 'Escolhida pela dona' }; // 26/11/2026: a dona mandou esta foto como fundo OFICIAL (736×981, vertical; mira no pirulito)
-const FOTOS_ESTUDIO = [FOTO_OFICIAL, FOTO_MONTANHA, { tipo: 'imagem', src: '/fundo-margarida.jpg', x: 50, y: 70, zoom: 1, blur: 0, nome: 'Margaridas', credito: 'Linh Pham · Unsplash' },
+const FOTO_MARGARIDA = { tipo: 'imagem', src: '/fundo-margaridas-30.jpg', x: 50, y: 55, zoom: 1, blur: 0, nome: 'Margaridas (3.0 · oficial)', credito: 'Aysegul Aytören · Unsplash' }; // 3.0 · Margarida (07/12/2026): escolha da dona (opção A); unsplash.com/photos/5YL2eo4fNnM, licença do Unsplash, 3840 px
+const FOTOS_ESTUDIO = [FOTO_MARGARIDA, FOTO_OFICIAL, FOTO_MONTANHA, { tipo: 'imagem', src: '/fundo-margarida.jpg', x: 50, y: 70, zoom: 1, blur: 0, nome: 'Margaridas', credito: 'Linh Pham · Unsplash' },
   { tipo: 'imagem', src: '/fundo-margarida-2.jpg', x: 50, y: 50, zoom: 1, blur: 0, nome: 'Margarida sozinha', credito: 'Csaba · Unsplash' },
   { tipo: 'imagem', src: '/fundo-doces.jpg', x: 50, y: 50, zoom: 1, blur: 0, nome: 'Doces (Rainbow Candy)', credito: 'Katie Rainbow · Unsplash' },
   { tipo: 'imagem', src: '/fundo-pirulito.jpg', x: 50, y: 50, zoom: 1, blur: 0, nome: 'Pirulito (Rainbow Candy)', credito: 'Anita Austvika · Unsplash' }]; // 23/11/2026: um pirulito colorido na areia com céu azul (a dona achou os doces 'sujos demais' como papel de parede); unsplash.com/photos/4pU9yDD9J8Q, licença do Unsplash, 3840×2560 // 2.18 Rainbow Candy (23/11/2026): granulado colorido, unsplash.com/photos/U21WOE0jB0E, licença do Unsplash (uso livre), 3840×2560
@@ -2479,8 +2528,10 @@ function subProgs(el, l) {
 }
 // PARTES DO ANIMADOR (pedido da dona, 05/11/2026): Ateliê e Cenários são blocos próprios em Programas, logo depois do Animador,
 // com o ícone pequeno do Animador do lado (antes apareciam só com o mouse em cima). Seguem o EstudioPerm (animador.atelie / animador.cenarios).
+// 3.0 · Margarida (pedido da dona, 07/12/2026): Ateliê, Publicações e Cenários SAEM do menu (grade, dock e grade do cabeçalho); continuam dentro do Animador e do Preparativos
+const PARTES_NO_MENU = false;
 function comPartes(lista) { const out = [];
-  for (const l of lista) { out.push(l); const dono = !l.url || l.embreve ? null : progDaUrl(l.url, l.nome); if (!SUBPROGS[dono]) continue;
+  for (const l of lista) { out.push(l); if (!PARTES_NO_MENU) continue; const dono = !l.url || l.embreve ? null : progDaUrl(l.url, l.nome); if (!SUBPROGS[dono]) continue;
     for (const [id, nome, url, f, soProg] of SUBPROGS[dono]) if (!l.partes?.[f]?.invisivel && (!l.partes?.[f]?.soAdm || DADOS?.adm) && permProg(f) && (soProg || window.EstudioPerm?.pode?.(DONO_PERM[dono] + '.' + f) !== false)) out.push({ ...(l.partes?.[f]?.soAdm ? { soAdm: true } : {}), nome: nome[0] + nome.slice(1).toLowerCase(), desc: 'Parte do ' + DONO_NOME[dono], url, prog: id, parte: dono, id: f, ...(l.partes?.[f]?.etiqueta ? { etiqueta: l.partes[f].etiqueta } : {}) }); }
   // ORDEM PADRÃO (pedido da dona, 05/11/2026): Shorts, Editar, Animador, Preparativos, Publicações, Ateliê, Cenários, Modelador;
   // o que não está aqui vem depois, na ordem da ADM. A ordem que cada pessoa organizou continua valendo por cima disto.
@@ -4340,6 +4391,15 @@ const limparVolta = () => { if (location.search) history.replaceState(null, '', 
     if (L.length) localStorage.setItem('ep-programas', JSON.stringify({ em: Date.now(), L })); } catch { } };
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(guarda, 400); }).observe(g, { childList: true, subtree: true }); })();
 </script>
+
+<script>
+/* MENU 3.0 (07/12/2026): a ilha da direita. Move a busca, o sol/lua e os botões da conta (nuvem, computador, foto) para dentro de
+   uma caixa só, sem recriar nada (os cliques continuam os mesmos). Fora do menu a caixa vira display:contents e nada muda. */
+(() => { const junta = () => { const t = document.getElementById('top'); if (!t) return; let ilha = t.querySelector('.ip-ilha-dir');
+    if (!ilha) { ilha = document.createElement('div'); ilha.className = 'ip-ilha-dir'; t.appendChild(ilha); }
+    for (const q of ['#lupa', '.tema-bt', '[data-estudio-conta]']) { const el = t.querySelector(q); if (el && !ilha.contains(el)) ilha.appendChild(el); } };
+  junta(); new MutationObserver(junta).observe(document.getElementById('top') || document.documentElement, { childList: true }); })();
+</script>
 <script>
 /* CANTO DA VERSÃO (pedido da dona, 23/11/2026): o número e o nome da versão ('2.18 · Rainbow Candy') ficam FIXOS no canto de baixo à direita do menu.
    Clicar na versão pergunta se quer gerar o relatório de erro (o mesmo selo das telas de carregamento). Ao lado, "Histórico" abre o histórico de atualizações
@@ -4379,7 +4439,7 @@ window.epCantoVersao = () => { const vis = !!document.querySelector('#menu:not([
         ['perfil', 'Customizar perfil', '#6a4fd8', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'], ['adm', 'ADM', '#2c4a6b', '<path d="M12 3l7.5 3v5.5c0 4.4-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5.1-7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>']]
         .filter(x => x[0] !== 'adm' || document.querySelector('#estudio .et[data-et="adm"]'));
       const k = L.map(x => x[0]).join(','); if (sis.dataset.k !== k) { sis.dataset.k = k; sis.innerHTML = L.map(([id, nm, c, p]) => '<button type="button" class="et ip-sis-b" data-sis="' + id + '" style="--c:' + c + '" aria-label="' + nm + '"><span class="gi">' + S + p + '</svg></span><span class="nm">' + nm + '</span></button>').join(''); } }
-    if (!hora) { const t = $('#top'); if (t) { hora = document.createElement('span'); hora.className = 'ip-hora'; t.insertBefore(hora, $('#lupa') || t.querySelector('[data-estudio-conta]')); } }
+    if (!hora) { const t = $('#top'); if (t) { hora = document.createElement('span'); hora.className = 'ip-hora'; t.appendChild(hora); /* 3.0: a hora não aparece mais na barra; o append não depende da busca estar no #top */ } }
     window.epCantoVersao?.();
     const h = document.getElementById('hello'), sd = wid.querySelector('[data-ip-saud]'); if (h && sd && sd.textContent !== h.textContent) sd.textContent = h.textContent;
     const vazio = !document.querySelector('.ip-dock .card, .ip-dock .et'); if (dock) dock.hidden = vazio;
