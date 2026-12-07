@@ -1545,6 +1545,10 @@ html.cel.ip body #menu #prog-busca:not([hidden]){background:var(--elevado,#24242
    Vale só com o menu na tela (:has(#menu:not([hidden]))); a ADM e as outras telas ficam como estavam. */
 html.cel.ip:has(#menu:not([hidden])) body #top{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important;padding:14px 16px!important;align-items:flex-start!important;pointer-events:none}
 html.cel.ip:has(#menu:not([hidden])) body #top>*{pointer-events:auto}
+html.cel.ip:has(#menu:not([hidden])) body #top .brand .ip-hora{display:inline-flex!important;align-items:center;height:26px;margin:0 0 0 4px!important;padding:0 2px 0 12px!important;border-left:1px solid var(--linha);font:500 13px var(--fonte)!important;color:var(--texto-2)!important;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:0}
+html.cel.ip:has(#menu:not([hidden])) body #top .brand .ip-hora:hover{color:var(--texto)!important}html.cel.ip:has(#menu:not([hidden])) body #top .brand .ip-hora:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
+html.cel.ip:not(:has(#menu:not([hidden]))) body #top .brand .ip-hora{display:none!important}
+
 html.cel.ip[data-tema="claro"]:has(#menu:not([hidden])) body #top{background:transparent!important;border:0!important} /* 3.0: no claro também sem faixa em cima (uma regra antiga pintava a barra) */
 html.cel.ip:has(#menu:not([hidden])) body #top .brand{height:44px!important;padding:0 14px 0 10px!important;border-radius:22px!important;background:var(--vidro-ilha)!important;border:1px solid var(--linha)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 8px 30px rgba(0,0,0,.16)!important;align-items:center!important;gap:8px!important}
 html.cel.ip:has(#menu:not([hidden])) body #top .brand .logo{width:28px!important;height:28px!important}
@@ -2832,7 +2836,8 @@ const estudio = {
    nada copiado). Só para olhar: clicar num item ou num dia (ou em "Editar no Preparativos") leva ao Preparativos › Publicações, já no
    dia ou no item. Clicar fora ou Esc fecha. É o único calendário do Estúdio: o calendário pessoal de lembretes saiu (17/11/2026). */
 const calPub = { abre: () => window.EstudioConta?.calendario?.({ ir: u => abrirProg(u) }) }; // o mesmo componente do Estúdio todo (estudio-conta.js), com a transição do menu
-document.addEventListener('click', e => { if (e.target.closest?.('.ip-ola [data-ip-hora]')) calPub.abre(); }); // a hora grande também abre
+document.addEventListener('click', e => { if (e.target.closest?.('.ip-ola [data-ip-hora], #top .brand .ip-hora')) calPub.abre(); }); // a hora grande também abre; 3.0: o dia e a hora da ilha da esquerda abrem o calendário do Publicações
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('#top .brand .ip-hora')) { e.preventDefault(); calPub.abre(); } });
 /* CLIMA (pedido da dona, 05/11/2026): bloco com o tempo agora, direto do Open-Meteo (gratuito, sem chave) pelo navegador — NÃO passa
    pela nossa nuvem. Um pedido só para todas as cidades, guardado 30 min no localStorage ('ep-clima'). Cidades padrão: Rio, São Paulo,
    BH e Curitiba; clicando, a pessoa escolhe quais (ou a cidade dela), salvo só neste computador ('ep-clima-cfg'). Mais de uma cidade:
@@ -2935,7 +2940,7 @@ const clima = {
   // "Só na barra de cima": o clima pequeno ao lado da hora (abre o painel)
   barra() { const t = document.getElementById('top'); if (!t) return; let b = t.querySelector('.ip-clima'); const so = this.ajuste('barra');
     if (!so) { b?.remove(); return; } const c = this.cidades(), v = this.dados?.[this.i % c.length];
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'ip-clima'; b.onclick = () => this.painel(); t.insertBefore(b, t.querySelector('.ip-hora') || t.querySelector('#lupa') || t.lastChild); }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'ip-clima'; b.onclick = () => this.painel(); t.appendChild(b); }
     const [txt, ic] = v ? this.tipo(v.w, v.dia) : ['Clima', 'nuv']; b.title = (c[this.i % c.length]?.n || 'Clima') + ': ' + txt + ' (clique para ver mais)'; b.innerHTML = ICE(this.IC[ic], 16) + '<span>' + (v && !isNaN(v.t) ? v.t + '°' : '') + '</span>'; },
   config() { // escolher as cidades (só neste computador)
     const sel = new Set(this.cidades().map(x => x.n)), extras = this.cidades().filter(x => !this.PADRAO.some(p => p.n === x.n));
@@ -4397,7 +4402,9 @@ const limparVolta = () => { if (location.search) history.replaceState(null, '', 
    uma caixa só, sem recriar nada (os cliques continuam os mesmos). Fora do menu a caixa vira display:contents e nada muda. */
 (() => { const junta = () => { const t = document.getElementById('top'); if (!t) return; let ilha = t.querySelector('.ip-ilha-dir');
     if (!ilha) { ilha = document.createElement('div'); ilha.className = 'ip-ilha-dir'; t.appendChild(ilha); }
-    for (const q of ['#lupa', '.tema-bt', '[data-estudio-conta]']) { const el = t.querySelector(q); if (el && !ilha.contains(el)) ilha.appendChild(el); } };
+    for (const q of ['#lupa', '.tema-bt', '[data-estudio-conta]']) { const el = t.querySelector(q); if (el && !ilha.contains(el)) ilha.appendChild(el); }
+    // dia e hora na ilha da esquerda (pedido da dona, 07/12/2026); clicar abre o calendário do Publicações (com o caminho para o Preparativos)
+    const br = t.querySelector('.brand'), h = t.querySelector('.ip-hora'); if (br && h && h.parentNode !== br) { br.appendChild(h); h.setAttribute('role', 'button'); h.tabIndex = 0; h.title = 'Calendário das Publicações'; } };
   junta(); new MutationObserver(junta).observe(document.getElementById('top') || document.documentElement, { childList: true }); })();
 </script>
 <script>
