@@ -356,6 +356,12 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   if (window.EstudioProgresso || window.top !== window) return;
   const IGNORA = /\/(presenca|mensagens|sessao)(\/|\?|$)|^(data|blob|about|chrome-extension):/i;
   const feitos = new Set(), pend = new Map(), pendEls = new Set(), vistos = new WeakSet(); let ativo = true, ultimo = '', etapa = '', mostrado = 0, alvo = 0, nId = 0, imgsTotal = 0, imgsOk = 0;
+  /* UMA BARRA SÓ (pedido da dona, 07/12/2026: 'se está em 40%, não faz sentido voltar para 0% e pular para 90%'): a saída do menu, a conferência de acesso e a
+     tela do programa são a MESMA barra. Cada tela guarda a % mostrada (sessionStorage 'ep-carga-cont', vale 15 s) e a próxima começa dali:
+     a % na tela = INICIO + (100 − INICIO) × o andamento desta página. Assim ela só avança, de 40 vai a 90, nunca volta. */
+  const epCont = () => { try { const j = JSON.parse(sessionStorage.getItem('ep-carga-cont') || 'null'); return j && Date.now() - j.t < 15000 && j.p > 0 && j.p < 96 ? j.p : 0; } catch { return 0; } }; // % que a tela anterior já mostrou (07/12/2026: uma barra só, que nunca volta)
+  const INICIO = epCont(), vis = () => Math.min(100, INICIO + (100 - INICIO) * mostrado / 100); let guardouEm = 0;
+  const guardaCont = () => { const t = Date.now(); if (t - guardouEm < 150) return; guardouEm = t; try { const v = vis(); if (v >= 99.5) sessionStorage.removeItem('ep-carga-cont'); else sessionStorage.setItem('ep-carga-cont', JSON.stringify({ p: Math.round(v * 10) / 10, t })); } catch { } };
   const abs = u => { try { return new URL(u, location.href).href.split('#')[0]; } catch { return String(u || ''); } };
   const NOMES_ARQ = [[/^\/pessoa(\/|$)/, 'nomes e fotos da equipe'], [/^\/conta(\/|$)/, 'a sua conta'], [/^\/personagens/, 'a biblioteca de personagens'], [/^\/nuvem-uso/, 'o espaço na nuvem'], [/^\/cenarios/, 'os cenários da equipe'], [/^\/menu/, 'o menu']];
   const curto = u => { try { const x = new URL(u, location.href); if (/(^|.)(turma-ia|sons-problems|estudio-reserva)./i.test(x.hostname)) return 'da nuvem'; if (x.origin === location.origin) { const n = NOMES_ARQ.find(([re]) => re.test(x.pathname)); if (n) return n[1]; } let p = decodeURIComponent(x.pathname.split('/').filter(Boolean).slice(-2).join('/')) || x.hostname; if (x.hostname !== location.hostname && !/\./.test(p)) p = x.hostname; return p.length > 44 ? '…' + p.slice(-42) : p; } catch { return ''; } };
@@ -369,7 +375,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   let naNuvem = false, nvN = 0;
   const NV_SVG = '<svg class="ep-nv-s" viewBox="0 0 132 92" aria-hidden="true"><path d="M34 82 H100 A26 26 0 0 0 104 30.4 A34 34 0 0 0 40.6 22 A30 30 0 0 0 34 82 Z"/></svg><span class="ep-nv-d"><i></i><i></i><i></i><i></i><i></i></span>';
   const NV_CSS = "\n#estudio-porta{--nv-c:var(--pt-tx,#f5f5f7)}.login{--nv-c:var(--anel-c,#f5f5f7)}\nhtml body :is(#estudio-porta .ep-lg,.login .lcard .logo)>.ep-nv{position:absolute!important;left:50%!important;top:50%!important;width:78px!important;height:54px!important;margin:-25px 0 0 -39px!important;padding:0!important;z-index:2;pointer-events:none;opacity:0;transform:translateY(7px);transform-origin:50% 50%;transition:opacity .38s cubic-bezier(.2,.7,.2,1),transform .38s cubic-bezier(.2,.7,.2,1);animation:none!important}\nhtml body :is(#estudio-porta,.login).ep-nuvem :is(.ep-lg,.lcard .logo)>.ep-nv.on{opacity:1;transform:none}\nhtml body :is(#estudio-porta .ep-lg,.login .lcard .logo)>.ep-nv>svg.ep-nv-s{position:absolute!important;inset:0!important;display:block!important;width:78px!important;height:54px!important;margin:0!important;overflow:visible;box-shadow:none!important;animation:none!important;transform:none!important;border-radius:0!important;background:none!important}\nhtml body :is(#estudio-porta .ep-lg,.login .lcard .logo)>.ep-nv path{fill:none;stroke:var(--nv-c);stroke-width:4.2;stroke-linejoin:round}\n.ep-nv-d{position:absolute;left:28px;top:21px;width:22px;height:22px}.ep-nv-d i{position:absolute;inset:0;transform-origin:50% 50%;animation:epNvGira 2.2s infinite}\n.ep-nv-d i::after{content:'';position:absolute;left:9px;top:0;width:4px;height:4px;border-radius:50%;background:var(--nv-c)}\n.ep-nv-d i:nth-child(2){animation-delay:.12s}.ep-nv-d i:nth-child(3){animation-delay:.24s}.ep-nv-d i:nth-child(4){animation-delay:.36s}.ep-nv-d i:nth-child(5){animation-delay:.48s}\n@keyframes epNvGira{0%{transform:rotate(225deg);opacity:1;animation-timing-function:ease-out}7%{transform:rotate(345deg);animation-timing-function:linear}30%{transform:rotate(455deg);animation-timing-function:ease-in-out}39%{transform:rotate(690deg);animation-timing-function:linear}70%{transform:rotate(815deg);opacity:1;animation-timing-function:ease-out}75%{transform:rotate(945deg);animation-timing-function:ease-out}76%{transform:rotate(945deg);opacity:0}100%{transform:rotate(945deg);opacity:0}}\n:is(#estudio-porta .ep-lg,.login .lcard .logo)>:not(.ep-nv){transition:opacity .32s ease}\n:is(#estudio-porta,.login).ep-nuvem :is(.ep-lg,.lcard .logo)>:not(.ep-nv){opacity:0!important}\n@media (prefers-reduced-motion:reduce){html body :is(#estudio-porta .ep-lg,.login .lcard .logo)>.ep-nv{transform:none!important;transition:opacity .35s ease!important}.ep-nv-d i{animation:none!important}}";
-  const pintaNuvem = () => {
+  const pintaNuvem = () => { return; /* 3.0 (07/12/2026): sem a nuvem de bolinhas girando no lugar da logo: com a barra ela parecia o círculo antigo piscando (no Shorts e outros); a frase já diz o passo */
     const telas = document.querySelectorAll('#estudio-porta .ep-lg, .login .lcard .logo'); if (!telas.length) return;
     if (naNuvem && !document.getElementById('ep-nv-css')) { const s = document.createElement('style'); s.id = 'ep-nv-css'; s.textContent = NV_CSS; (document.head || document.documentElement).appendChild(s); }
     telas.forEach(lg => {
@@ -441,11 +447,12 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   };
   const pinta = () => {
     const t = texto();
-    document.querySelectorAll('[data-ep-pct]').forEach(e => e.textContent = Math.round(mostrado) + '%');
+    const V = vis(); document.querySelectorAll('[data-ep-pct]').forEach(e => e.textContent = Math.round(V) + '%');
     document.querySelectorAll('[data-ep-arq]').forEach(e => { if (e.textContent !== t) e.textContent = t; });
     const fr = frase(); document.querySelectorAll('[data-ep-frase]').forEach(e => { if (e.textContent !== fr) e.textContent = fr; });
-    document.querySelectorAll('[data-ep-barra]').forEach(e => e.style.width = mostrado.toFixed(1) + '%');
-    document.querySelectorAll('#estudio-porta, .login, #turma-login').forEach(e => e.style.setProperty('--ep-p', mostrado.toFixed(1))); // anel do carregamento
+    document.querySelectorAll('[data-ep-barra]').forEach(e => e.style.width = V.toFixed(1) + '%');
+    document.querySelectorAll('#estudio-porta, .login, #turma-login, #nuvem-tela').forEach(e => e.style.setProperty('--ep-p', V.toFixed(1))); // barra das telas de carregamento (e o anel antigo)
+    if (document.querySelector('[data-ep-pct]')) guardaCont(); else if (V >= 99.5) { try { sessionStorage.removeItem('ep-carga-cont'); } catch { } }
     pintaNuvem(); // a nuvem também na tela que nasceu depois
   };
   let rodando = false;
@@ -456,7 +463,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   agenda(); document.addEventListener('readystatechange', muda);
   let esperando = null;
   window.EstudioProgresso = {
-    get pct() { return Math.round(mostrado); }, get texto() { return texto(); }, get frase() { return frase(); },
+    get pct() { return Math.round(vis()); }, get texto() { return texto(); }, get frase() { return frase(); },
     etapa(t) { etapa = String(t || ''); muda(); },
     // SINCRONIZAR COM A NUVEM: envolva a chamada real que confere/baixa a última versão; a nuvem só aparece se passar de 0,3 s
     sincroniza(p, txt) { if (!p?.then) return p; nvN++; let feito = false; const fim = () => { if (feito) return; feito = true; nvN = Math.max(0, nvN - 1); if (!nvN && naNuvem) { naNuvem = false; pintaNuvem(); } };
@@ -599,7 +606,7 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
 html body #estudio-porta.m2{background:#151517!important;--pt-tx:#f5f5f7!important;--pt-tx2:rgba(235,235,245,.64)!important;--pt-ac:#5cc4ff;--pt-tr:rgba(255,255,255,.14)}
 html[data-tema="claro"] body #estudio-porta.m2,html[data-tema="claro"] #estudio-porta.m2{background:#f5f5f7!important;--pt-tx:#1d1d1f!important;--pt-tx2:rgba(60,60,67,.72)!important;--pt-ac:#0a74c9;--pt-tr:rgba(0,0,0,.1)}
 html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260px 260px at 50% calc(50% - 64px),color-mix(in srgb,var(--ep-cor,#5cc4ff) 16%,transparent),transparent 72%)!important}
-html body #estudio-porta.m2 .ep-lg{margin:0!important}html body #estudio-porta.m2 .ep-lg::before{display:none!important}
+html body #estudio-porta.m2 .ep-c .ep-lg,html body #estudio-porta.m2 .ep-c .ep-lg.ep-prog{margin:0!important}html body #estudio-porta.m2 .ep-lg::before{display:none!important}
 html body #estudio-porta.m2 .ep-lg:not(.ep-prog) .ep-cam{filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 html body #estudio-porta.m2 .ep-nm{margin:20px 0 0!important;color:var(--pt-tx)!important}
 html body #estudio-porta.m2 .ep-br{display:block!important;grid-column:1/-1;justify-self:center;position:relative;width:240px!important;height:4px!important;margin:16px 0 10px!important;padding:0!important;border:0!important;border-radius:2px!important;background:var(--pt-tr)!important;overflow:hidden!important;box-shadow:none!important}
@@ -613,7 +620,8 @@ html body #estudio-porta.m2 :is(.ep-nm,.ep-m,.ep-pc){text-shadow:none!important}
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const el = document.createElement('div');
   el.id = 'estudio-porta'; el.classList.add('m2'); try { const ic = window.EstudioIcones, id = ic?.atual?.(), cor = id && ic.config?.()?.[id]?.fg; el.style.setProperty('--ep-cor', /^#[0-9a-f]{6}$/i.test(cor || '') ? cor : '#5cc4ff'); } catch { } // carregamento novo (12/11/2026): foto escurecida, ícone pulando, porcentagem e uma frase el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="ep-c"><div class="ep-lg${LOGO_EP || LOGO_PROG ? ' ep-prog' : ''}">${logoHtml()}</div><div class="ep-nm">${esc(TITULO)}</div><div class="ep-sb">Estúdio Problems</div><div class="ep-br"><i data-ep-barra></i></div><div class="ep-pc"><b data-ep-pct>0%</b><span data-ep-arq></span></div><div class="ep-m" data-m data-ep-frase>Abrindo…</div></div>`;
+  const P0 = (() => { try { const j = JSON.parse(sessionStorage.getItem('ep-carga-cont') || 'null'); return j && Date.now() - j.t < 15000 && j.p > 0 && j.p < 96 ? Math.round(j.p) : 0; } catch { return 0; } })(); // começa onde a tela anterior parou
+  el.innerHTML = `<div class="ep-c"><div class="ep-lg${LOGO_EP || LOGO_PROG ? ' ep-prog' : ''}">${logoHtml()}</div><div class="ep-nm">${esc(TITULO)}</div><div class="ep-sb">Estúdio Problems</div><div class="ep-br"><i data-ep-barra style="width:${P0}%"></i></div><div class="ep-pc"><b data-ep-pct>${P0}%</b><span data-ep-arq></span></div><div class="ep-m" data-m data-ep-frase>Abrindo…</div></div>`;
   // entra já, antes do <body> existir; quando o <body> chega, a tela passa para dentro dele (fica por cima de tudo)
   root.appendChild(el);
   const paraBody = () => { if (document.body && el.parentNode !== document.body) document.body.appendChild(el); };

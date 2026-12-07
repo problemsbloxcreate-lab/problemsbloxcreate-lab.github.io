@@ -1027,7 +1027,7 @@ html.cel body .login .lcard .logo svg{width:44px!important;height:44px!important
 html.cel body #saida .ep-nm,html.cel body .login .lcard h1{margin:6px 0 0!important;font:600 20px/1.2 var(--fonte)!important;letter-spacing:-.01em!important;color:var(--pt-tx)!important;text-shadow:none!important;text-transform:none!important}
 html.cel body #saida .ep-br{width:240px;height:4px;border-radius:2px;background:var(--pt-trilho);overflow:hidden}
 html.cel body #saida .ep-br>i{display:block;height:100%;width:0;border-radius:2px;background:var(--pt-ac);transition:width .5s cubic-bezier(.1,.9,.2,1)}
-html.cel body #saida.on .ep-br>i{width:30%}
+html.cel body #saida.on .ep-br>i{width:1%;transition:none!important}
 html.cel body #saida .ep-m,html.cel body .login .lcard p{margin:0!important;color:var(--pt-tx2)!important;font:400 13px/1.45 var(--fonte)!important}
 html.cel body .login .lcard .gbtn{height:40px!important;padding:0 20px!important;border:0!important;border-radius:10px!important;background:var(--pt-ac)!important;color:#04223a!important;font:600 14px var(--fonte)!important;box-shadow:none!important;gap:8px}
 html[data-tema="claro"].cel body .login .lcard .gbtn{color:#fff!important}
@@ -2471,11 +2471,13 @@ const NOMES_PROG = { cerebro: 'o Cérebro', animador: 'o Animador', shorts: 'os 
 function irCom(url, trocar, de) {
   const s = $('#saida'); let nm = ''; try { const u = new URL(url, location.href), p = u.pathname.split('/')[1]; nm = u.searchParams.get('atelie') ? 'o Ateliê' : NOMES_PROG[p] || ''; } catch { }
   const IC = { animador: 'an', shorts: 'sh', editor: 'ed', modelador: 'md', preparativos: 'pr', cerebro: 'cb', musicas: 'mu', aurora: 'au', publicacoes: 'x-publicacoes' }; let ic = ''; try { const p = new URL(url, location.href).pathname.split('/')[1], k = IC[p]; if (k && window.EstudioIcones?.svg) { ic = window.EstudioIcones.svg(k, 72); const cor = window.EstudioIcones.config?.()?.[k]?.fg; if (/^#[0-9a-f]{6}$/i.test(cor || '')) s.style.setProperty('--ep-cor', cor); } } catch { }
-  if (document.documentElement.classList.contains('cel')) s.innerHTML = '<div class="ep-c" role="status"><div class="ep-lg' + (ic ? ' ep-prog' : '') + '" aria-hidden="true">' + ic + '</div><div class="ep-nm">' + (nm ? 'Abrindo ' + nm : 'Abrindo') + '</div><div class="ep-br"><i></i></div><div class="ep-m">Carregando</div></div>';
+  if (document.documentElement.classList.contains('cel')) s.innerHTML = '<div class="ep-c" role="status"><div class="ep-lg' + (ic ? ' ep-prog' : '') + '" aria-hidden="true">' + ic + '</div><div class="ep-nm">' + (nm ? 'Abrindo ' + nm : 'Abrindo') + '</div><div class="ep-br"><i></i></div><div class="ep-m"><b class="ep-sd-p">1%</b> · Abrindo…</div></div>';
   else s.innerHTML = '<div class="sd-c" role="status"><div class="sd-sp" aria-hidden="true">' + '<i></i>'.repeat(5) + '</div><div>' + (nm ? 'Abrindo ' + nm + '…' : 'Abrindo…') + '<small>Buscando a versão mais nova</small></div></div>';
   try { const k = IC[new URL(url, location.href).pathname.split('/')[1]]; if (k) window.EstudioIcones?.forma?.(s.querySelector('.ep-lg>svg'), k); } catch { } // a logo da saída com a forma da ADM › Ícones
   voaParaCarregar(de, s);
   requestAnimationFrame(() => s.classList.add('on'));
+  // UMA BARRA SÓ (07/12/2026): a saída começa em 1% e anda até ~8% enquanto o programa é pedido; guarda a % para a tela do programa continuar dali (nunca volta)
+  { const bi = s.querySelector('.ep-br>i'), bp = s.querySelector('.ep-sd-p'), t0 = performance.now(); const anda = () => { if (!s.isConnected || !s.classList.contains('on') && performance.now() - t0 > 400) return; const p = 1 + 7 * (1 - Math.exp(-(performance.now() - t0) / 220)); if (bi) bi.style.width = p.toFixed(1) + '%'; if (bp) bp.textContent = Math.round(p) + '%'; try { sessionStorage.setItem('ep-carga-cont', JSON.stringify({ p: Math.round(p * 10) / 10, t: Date.now() })); } catch { } if (performance.now() - t0 < 3000) requestAnimationFrame(anda); }; anda(); }
   setTimeout(() => trocar ? location.replace(url) : (location.href = url), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 170);
 }
 /* TRANSIÇÃO DE CELULAR (pedido da dona, 17/11/2026): o ícone clicado voa rápido (260 ms, ease-out) do lugar dele até o centro, no lugar
