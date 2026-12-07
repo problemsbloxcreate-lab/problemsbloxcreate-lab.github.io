@@ -26,7 +26,7 @@
    Ao virar o dia, o que não é erro sai; os erros ficam 7 dias; limite de ~700 linhas / 400 mil letras.
    RELATÓRIO: "Gerar relatório de suporte" (menu da conta, em todos os programas) baixa um .md para OUTRO chat do Claude ler sem contexto:
    o que é o Estúdio, versão, navegador e tela, e o diário com os erros primeiro. E-mail mascarado como na ADM; tokens de login, passes, chaves, senhas e assinaturas de link não entram. */
-window.EstudioVersao ||= { nome: '3.0', apelido: 'Margarida', em: '07/12/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
+window.EstudioVersao ||= { nome: '3.0.1', apelido: 'Margarida', em: '07/12/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
   /* NOVIDADES (o selo do canto abre este painel; pedido da dona, 10/11/2026). Ao lançar uma versão nova, troque o nome e esta lista. */
   /* VERSÃO ÚNICA (Celeste, 11/11/2026): este nome vale para o Estúdio TODO (todos os programas seguem a mesma numeração). Ao publicar uma versão nova,
      a notificação aparece em qualquer página com Atualizar / Fechar (atualizar é opcional). Ponha  importante: true  aqui quando a versão

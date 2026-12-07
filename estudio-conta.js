@@ -2368,7 +2368,13 @@ input[type=button],input[type=submit],input[type=checkbox],input[type=radio],inp
        na frente, recarrega na hora (a pessoa nunca vê a versão velha); se já passou, acende o aviso.
      - Depois, a cada ~4 min com a aba à vista (e quando a aba volta a aparecer), confere de novo.
      Aviso = círculo roxo na foto da conta e "Atualizar todos os sites" roxo no menu da conta. */
-  const VERSAO = { nova: false, base: new Map(), instavel: new Set(), ultima: 0 };
+  const VERSAO = { nova: false, base: new Map(), instavel: new Set(), ultima: 0, pend: null };
+  /* UMA VEZ SÓ, DEPOIS DE ASSENTAR (pedido da dona, 07/12/2026): várias publicações seguidas davam vários avisos (e recargas, com
+     "Atualizar sozinho"). Agora a versão nova só é marcada quando ficou parada pelo menos 3 min; quem atualiza já pega tudo. */
+  function quaseNova(u, valor) {
+    const p = VERSAO.pend; if (!p || p.u !== u || p.v !== valor) { VERSAO.pend = { u, v: valor, t: Date.now() }; return; }
+    if (Date.now() - p.t >= 180000) { VERSAO.pend = null; marcaNova(u); }
+  }
   const SITES = ['/', '/animador/', '/shorts/', '/editor/', '/modelador/'];
   const mesmaOrigem = u => { try { const x = new URL(u, location.href); return x.origin === location.origin ? x.pathname + x.search : null; } catch { return null; } };
   const recursosDaPagina = () => {
@@ -2388,8 +2394,10 @@ input[type=button],input[type=submit],input[type=checkbox],input[type=radio],inp
   const telaDeCarregamento = () => [...document.querySelectorAll('#estudio-porta,#turma-login')].some(e => !e.classList.contains('ep-saindo') && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).opacity !== '0');
   /* SÓ O PROGRAMA ABERTO (pedido da dona, 12/11/2026): versão nova de OUTRO programa (ou só do menu) não incomoda: ao abrir aquele
      programa ele já vem na versão mais nova. Arquivos comuns (/estudio-*.js, .css) contam para todos. */
+  // Arquivos comuns (/estudio-*.js, .css) só contam no menu: num programa, só a mudança DELE avisa (pedido da dona, 07/12/2026).
+  // O comum novo entra na próxima vez que o programa abrir (o porteiro carimba a versão no endereço).
   const doAberto = u => { const p = String(u || '').split('?')[0], prog = x => (x.match(/^\/[^/]+\//) || ['/'])[0];
-    if (/^\/estudio-[^/]+\.(js|css)$/.test(p)) return true; return prog(p) === prog(location.pathname); };
+    if (/^\/estudio-[^/]+\.(js|css)$/.test(p)) return prog(location.pathname) === '/'; return prog(p) === prog(location.pathname); };
   function marcaNova(onde) {
     if (VERSAO.nova || !doAberto(onde)) return; VERSAO.nova = true; VERSAO.onde = onde; if (!marcaNova.deFora) manda({ versaoNova: onde }); // as outras abas acendem junto
     document.querySelectorAll('.ep-conta').forEach(b => b.classList.add('ep-novo'));
@@ -2584,7 +2592,7 @@ html[data-tema="claro"] #ep-atz{background:color-mix(in srgb,#f2f2f5 50%,transpa
       // ANIMADOR: o versao.json muda a cada publicação (Action versao.yml), então basta ele + a página + o estudio-conta.js (economia de pedidos:
       // antes eram até 30 arquivos a cada conferência, por aba; cada um = 1 pedido do porteiro, limite de 100 mil por dia na conta)
       const anim = location.pathname.startsWith('/animador/');
-      const lista = anim ? [location.pathname + location.search, '/estudio-conta.js', '/animador/versao.json'] : primeira ? [location.pathname + location.search, '/estudio-conta.js', '/estudio-carregando.js'] : recursosDaPagina(); // só o programa aberto
+      const lista = anim ? [location.pathname + location.search, '/animador/versao.json'] : primeira ? [location.pathname + location.search, '/estudio-conta.js', '/estudio-carregando.js'] : recursosDaPagina(); // só o programa aberto
       // VERSÕES NUM PEDIDO SÓ (06/11/2026, economia de pedidos): depois da abertura, a lista inteira vai junta para o /versoes do porteiro,
       // que devolve a versão de cada arquivo (a mesma do carimbo _ev). Antes: um pedido por arquivo (6 a 10 a cada 3,5 min).
       // Porteiro antigo (sem /versoes) → como antes, um por um.
@@ -2595,7 +2603,7 @@ html[data-tema="claro"] #ep-atz{background:color-mix(in srgb,#f2f2f5 50%,transpa
         let v = null; try { const r = await fetch('/versoes?u=' + encodeURIComponent(l2.join('|')), { credentials: 'same-origin', cache: 'no-store', epFundo: 1 }); const j = r.ok ? await r.json().catch(() => null) : null; v = j?.v || null; } catch { }
         if (v) { for (const u of l2) { const a = v[u]; if (!a) continue; const k = 'v:' + u;
             if (!VERSAO.base.has(k)) { VERSAO.base.set(k, a); continue; } if (VERSAO.base.get(k) === a) continue;
-            /* Celeste: atualizar é opcional, não recarrega sozinho */ marcaNova(u); return; }
+            /* Celeste: atualizar é opcional, não recarrega sozinho */ if (doAberto(u)) { quaseNova(u, a); return; } }
           return; }
       }
       // a página acabou de vir do porteiro (ou ele disse "não mudou") ao abrir: ela já é a mais nova, não precisa pedir de novo (06/11/2026)
@@ -2615,7 +2623,7 @@ html[data-tema="claro"] #ep-atz{background:color-mix(in srgb,#f2f2f5 50%,transpa
         let de_novo; try { de_novo = await digital(u, 'no-cache'); } catch { }
         if (de_novo !== agora) { VERSAO.instavel.add(u); continue; }
         /* Celeste: atualizar é opcional, não recarrega sozinho */
-        marcaNova(u);
+        if (doAberto(u)) { quaseNova(u, agora); return; }
       }
     } finally { VERSAO.rodando = false; }
   }
