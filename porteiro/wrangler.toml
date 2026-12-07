@@ -46,6 +46,7 @@ PROJETOS = '''{
   "/preparativos/": { "origem": "https://problemsbloxcreate-lab.github.io/preparativos/", "conta": true },
   "/cerebro/": { "origem": "https://problemsbloxcreate-lab.github.io/cerebro/", "conta": true },
   "/musicas/": { "origem": "https://problemsbloxcreate-lab.github.io/musicas/", "conta": true },
+  "/aurora/": { "origem": "https://problemsbloxcreate-lab.github.io/aurora/", "conta": true },
   "/editor/":    { "origem": "https://editor-problems.problemsraiz.workers.dev/", "assinar": true, "servico": "EDITOR", "nuvem": true, "conta": true },
   "/nuvem/":     { "origem": "https://sons-problems.problemsbloxcreate.workers.dev/", "assinar": true }
 }'''

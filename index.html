@@ -1922,7 +1922,7 @@ const MENU_CONFIG = {
 const URL_CENTRAL = 'https://problemsite.github.io/central/', RE_CENTRAL = /problemsite\.github\.io\/central(\/|$|[?#])/i; // Central de Jogos: site externo da dona, fora do porteiro (sem login do Estúdio)
 const progDaUrl = (u, nome) => { // qual programa é o cartão: pelo endereço (qualquer domínio, até os antigos) ou, sem endereço, pelo nome
   let p = String(u || ''); try { p = new URL(p, location.href).pathname; } catch { }
-  const pe = /\/shorts(\/|$)/.test(p) ? 'sh' : /\/editor(\/|$)/.test(p) ? 'ed' : /\/animador(\/|$)/.test(p) ? (/atelie/.test(String(u)) ? 'at' : 'an') : /\/musicas(\/|$)/.test(p) ? 'mu' : /\/modelador(\/|$)/.test(p) ? 'md' : /\/preparativos(\/|$)/.test(p) ? 'pr' : /\/cerebro(\/|$)/.test(p) ? 'cb' : RE_CENTRAL.test(String(u || '')) ? 'cj' : null;
+  const pe = /\/shorts(\/|$)/.test(p) ? 'sh' : /\/editor(\/|$)/.test(p) ? 'ed' : /\/animador(\/|$)/.test(p) ? (/atelie/.test(String(u)) ? 'at' : 'an') : /\/musicas(\/|$)/.test(p) ? 'mu' : /\/aurora(\/|$)/.test(p) ? 'au' : /\/modelador(\/|$)/.test(p) ? 'md' : /\/preparativos(\/|$)/.test(p) ? 'pr' : /\/cerebro(\/|$)/.test(p) ? 'cb' : RE_CENTRAL.test(String(u || '')) ? 'cj' : null;
   if (pe || u) return pe; const n = String(nome || '').toUpperCase();
   return /SHORT/.test(n) ? 'sh' : /ATELI/.test(n) ? 'at' : /ANIM/.test(n) ? 'an' : /MODEL/.test(n) ? 'md' : /PREPARA/.test(n) ? 'pr' : /EDI/.test(n) ? 'ed' : null; };
 const PROG_IC = { shorts: 'sh', editar: 'ed', animar: 'an', modelar: 'md', atelie: 'at' }; // ícone pronto → ícone do programa (/estudio-icones.js)
@@ -2024,10 +2024,12 @@ const comCentral = ls => (ls || []).some(l => RE_CENTRAL.test(String(l.url || ''
 const comPrep = ls => (ls || []).some(l => /\/preparativos(\/|$)/.test(String(l.url || ''))) ? ls : [...(ls || []), { nome: 'PREPARATIVOS', desc: 'Roteiros, falas e gravações', url: '/preparativos/', icone: 'link', fundo: null, escurecer: .45 }];
 // MÚSICAS (09/11/2026): enquanto a ADM não puser o cartão no menu, ele entra no fim
 const comMusicas = ls => (ls || []).some(l => /\/musicas(\/|$)/.test(String(l.url || ''))) ? ls : [...(ls || []), { nome: 'MÚSICAS', desc: 'Álbum de sons da equipe', url: '/musicas/', icone: 'link', fundo: null, escurecer: .45 }];
+// PROJETO AURORA (07/12/2026, BETA): enquanto a ADM não puser o cartão no menu, ele entra no fim
+const comAurora = ls => (ls || []).some(l => /\/aurora(\/|$)/.test(String(l.url || ''))) ? ls : [...(ls || []), { nome: 'PROJETO AURORA', desc: 'Animação PNGTuber e cenários', url: '/aurora/', icone: 'link', fundo: null, escurecer: .45 }];
 // CÉREBRO (09/11/2026): sempre o primeiro programa, mesmo sem estar na ADM › Menu
 const comCerebro = ls => { ls = ls || []; const i = ls.findIndex(l => /\/cerebro(\/|$)/.test(String(l.url || ''))), c = i >= 0 ? ls[i] : { nome: 'CÉREBRO', desc: 'Memória da equipe e das IAs', url: '/cerebro/', icone: 'link', fundo: null, escurecer: .45 }; return [c, ...ls.filter((_, j) => j !== i)]; };
 async function carregar() {
-  try { const j = await api('/menu-links'); const d = padrao(); return { links: comCerebro(comCentral(comMusicas(comPrep(j.links || d.links)))), fundo: soImagens(j.fundo), mensagens: { ...d.mensagens, ...(j.mensagens || {}) }, seloAdm: j.seloAdm || null, adm: !!j.adm, em: j.em, por: j.por, servidor: true }; }
+  try { const j = await api('/menu-links'); const d = padrao(); return { links: comCerebro(comCentral(comAurora(comMusicas(comPrep(j.links || d.links))))), fundo: soImagens(j.fundo), mensagens: { ...d.mensagens, ...(j.mensagens || {}) }, seloAdm: j.seloAdm || null, adm: !!j.adm, em: j.em, por: j.por, servidor: true }; }
   catch (e) { return { ...padrao(), adm: false, servidor: false, erro: e }; }
 }
 
@@ -2104,7 +2106,7 @@ function fundoTela(f) {
 /* card de um link (usado no menu e na prévia da ADM) */
 /* NOMES PADRÃO DOS PROGRAMAS (pedido da dona, 05/11/2026): no bloco do menu, o nome sai do ENDEREÇO do programa, com estas letras.
    Programa que não está aqui usa o nome da ADM › Botões. (O nome salvo continua sendo a chave da ordem e dos fixados de cada pessoa.) */
-const NOMES_PADRAO = { cerebro: 'Cérebro', shorts: 'Shorts', editor: 'Editor', animador: 'Animador', preparativos: 'Preparativos', musicas: 'Músicas', modelador: 'Modelador', publicacoes: 'Publicações' };
+const NOMES_PADRAO = { cerebro: 'Cérebro', shorts: 'Shorts', editor: 'Editor', animador: 'Animador', preparativos: 'Preparativos', musicas: 'Músicas', aurora: 'Projeto Aurora', modelador: 'Modelador', publicacoes: 'Publicações' };
 function nomeMenu(l) { if (l?.parte) return l.nome; try { const u = new URL(l?.url || '', location.href); if (u.origin === location.origin && !u.search) { const k = u.pathname.split('/').filter(Boolean)[0]; if (NOMES_PADRAO[k]) return NOMES_PADRAO[k]; } } catch { } return l?.nome || 'Sem nome'; }
 function cardHtml(l, tag) {
   return `${tag}<span class="bg"></span><span class="ic"></span><span class="txt"><b>${esc(nomeMenu(l))}</b><small>${esc(l.desc || '')}</small></span>`;
@@ -2412,10 +2414,10 @@ function abrirConta() {
 /* ======================= telas ======================= */
 // abrir um programa: a tela escurece com fade e só então troca de página (a tela de carregamento do programa tem o mesmo fundo)
 // A TELA JÁ DIZ O QUE ESTÁ ABRINDO (pedido da dona, 05/11/2026): antes ficava só o escuro, parecendo que o clique não funcionou
-const NOMES_PROG = { cerebro: 'o Cérebro', animador: 'o Animador', shorts: 'os Shorts', editor: 'o Editor', modelador: 'o Modelador', preparativos: 'o Preparativos', musicas: 'as Músicas', publicacoes: 'as Publicações', jester: 'o Jester Dreams', central: 'a Central de Jogos' };
+const NOMES_PROG = { cerebro: 'o Cérebro', animador: 'o Animador', shorts: 'os Shorts', editor: 'o Editor', modelador: 'o Modelador', preparativos: 'o Preparativos', musicas: 'as Músicas', aurora: 'o Projeto Aurora', publicacoes: 'as Publicações', jester: 'o Jester Dreams', central: 'a Central de Jogos' };
 function irCom(url, trocar, de) {
   const s = $('#saida'); let nm = ''; try { const u = new URL(url, location.href), p = u.pathname.split('/')[1]; nm = u.searchParams.get('atelie') ? 'o Ateliê' : NOMES_PROG[p] || ''; } catch { }
-  const IC = { animador: 'an', shorts: 'sh', editor: 'ed', modelador: 'md', preparativos: 'pr', cerebro: 'cb', musicas: 'mu', publicacoes: 'x-publicacoes' }; let ic = ''; try { const p = new URL(url, location.href).pathname.split('/')[1], k = IC[p]; if (k && window.EstudioIcones?.svg) { ic = window.EstudioIcones.svg(k, 72); const cor = window.EstudioIcones.config?.()?.[k]?.fg; if (/^#[0-9a-f]{6}$/i.test(cor || '')) s.style.setProperty('--ep-cor', cor); } } catch { }
+  const IC = { animador: 'an', shorts: 'sh', editor: 'ed', modelador: 'md', preparativos: 'pr', cerebro: 'cb', musicas: 'mu', aurora: 'au', publicacoes: 'x-publicacoes' }; let ic = ''; try { const p = new URL(url, location.href).pathname.split('/')[1], k = IC[p]; if (k && window.EstudioIcones?.svg) { ic = window.EstudioIcones.svg(k, 72); const cor = window.EstudioIcones.config?.()?.[k]?.fg; if (/^#[0-9a-f]{6}$/i.test(cor || '')) s.style.setProperty('--ep-cor', cor); } } catch { }
   if (document.documentElement.classList.contains('cel')) s.innerHTML = '<div class="ep-c" role="status"><div class="ep-lg' + (ic ? ' ep-prog' : '') + '" aria-hidden="true">' + ic + '</div><div class="ep-nm">' + (nm ? 'Abrindo ' + nm : 'Abrindo') + '</div><div class="ep-br"><i></i></div><div class="ep-m">Carregando</div></div>';
   else s.innerHTML = '<div class="sd-c" role="status"><div class="sd-sp" aria-hidden="true">' + '<i></i>'.repeat(5) + '</div><div>' + (nm ? 'Abrindo ' + nm + '…' : 'Abrindo…') + '<small>Buscando a versão mais nova</small></div></div>';
   try { const k = IC[new URL(url, location.href).pathname.split('/')[1]]; if (k) window.EstudioIcones?.forma?.(s.querySelector('.ep-lg>svg'), k); } catch { } // a logo da saída com a forma da ADM › Ícones
@@ -2482,12 +2484,12 @@ function comPartes(lista) { const out = [];
     for (const [id, nome, url, f, soProg] of SUBPROGS[dono]) if (!l.partes?.[f]?.invisivel && (!l.partes?.[f]?.soAdm || DADOS?.adm) && permProg(f) && (soProg || window.EstudioPerm?.pode?.(DONO_PERM[dono] + '.' + f) !== false)) out.push({ ...(l.partes?.[f]?.soAdm ? { soAdm: true } : {}), nome: nome[0] + nome.slice(1).toLowerCase(), desc: 'Parte do ' + DONO_NOME[dono], url, prog: id, parte: dono, id: f, ...(l.partes?.[f]?.etiqueta ? { etiqueta: l.partes[f].etiqueta } : {}) }); }
   // ORDEM PADRÃO (pedido da dona, 05/11/2026): Shorts, Editar, Animador, Preparativos, Publicações, Ateliê, Cenários, Modelador;
   // o que não está aqui vem depois, na ordem da ADM. A ordem que cada pessoa organizou continua valendo por cima disto.
-  const ORDEM = ['cerebro', 'shorts', 'editor', 'animador', 'preparativos', 'musicas', 'publicacoes', 'atelie', 'cenarios', 'modelador'];
+  const ORDEM = ['cerebro', 'shorts', 'editor', 'animador', 'preparativos', 'aurora', 'musicas', 'publicacoes', 'atelie', 'cenarios', 'modelador'];
   const id = l => { if (l.id) return l.id; try { const u = new URL(l.url || '', location.href); return u.origin === location.origin ? u.pathname.split('/').filter(Boolean)[0] || '' : ''; } catch { return ''; } };
   return out.map((l, i) => ({ l, i, p: ORDEM.includes(id(l)) ? ORDEM.indexOf(id(l)) : 100 + i })).sort((a, b) => a.p - b.p).map(x => x.l); }
 /* EM TESTE (pedido da dona, 05/11/2026): selo discreto no bloco. Vem da ADM › Botões (caixinha "Em teste", campo etiqueta);
    o Publicações nasce marcado. Desmarcar grava etiqueta '-' (= sem selo), para o padrão não voltar sozinho. */
-const ETIQUETA_PADRAO = { publicacoes: 'Em teste', cenarios: 'Em teste' }; // só o começo: depois vale o que a ADM › Botões salvar (Ateliê e Cenários ficam no botão do Animador)
+const ETIQUETA_PADRAO = { aurora: 'BETA', publicacoes: 'Em teste', cenarios: 'Em teste' }; // só o começo: depois vale o que a ADM › Botões salvar (Ateliê e Cenários ficam no botão do Animador)
 // selo "Externo" (ADM › Botões): marcado ou desmarcado por botão; sem escolha salva, só a Central de Jogos já vem com ele
 const externoDe = l => typeof l?.externo === 'boolean' ? l.externo : RE_CENTRAL.test(String(l?.url || ''));
 // ETIQUETAS DO BLOCO (Em teste, Externo, só ADM): a grade do menu e a prévia da ADM › Botões usam esta mesma função (pedido da dona, 17/11/2026)

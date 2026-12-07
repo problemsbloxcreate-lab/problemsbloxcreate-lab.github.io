@@ -26,12 +26,13 @@
    Ao virar o dia, o que não é erro sai; os erros ficam 7 dias; limite de ~700 linhas / 400 mil letras.
    RELATÓRIO: "Gerar relatório de suporte" (menu da conta, em todos os programas) baixa um .md para OUTRO chat do Claude ler sem contexto:
    o que é o Estúdio, versão, navegador e tela, e o diário com os erros primeiro. E-mail mascarado como na ADM; tokens de login, passes, chaves, senhas e assinaturas de link não entram. */
-window.EstudioVersao ||= { nome: '2.18', apelido: 'Rainbow Candy', em: '23/11/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
+window.EstudioVersao ||= { nome: '2.19', apelido: 'Rainbow Candy', em: '07/12/2026', /* apelido = o NOME da versão (pedido da dona, 23/11/2026: 'Rainbow Candy'); aparece junto do número em todo lugar (rotulo) */
   /* NOVIDADES (o selo do canto abre este painel; pedido da dona, 10/11/2026). Ao lançar uma versão nova, troque o nome e esta lista. */
   /* VERSÃO ÚNICA (Celeste, 11/11/2026): este nome vale para o Estúdio TODO (todos os programas seguem a mesma numeração). Ao publicar uma versão nova,
      a notificação aparece em qualquer página com Atualizar / Fechar (atualizar é opcional). Ponha  importante: true  aqui quando a versão
      consertar algo sério: a notificação volta a cada abertura até a pessoa atualizar. */
   novidades: [
+    ['Projeto Aurora (2.19)', ['Programa novo em BETA: Projeto Aurora, para animar em PNGTuber, com cenários do Blender.']],
     ['Rainbow Candy (2.18)', ['A versão ganhou nome: Rainbow Candy, junto do número em todo lugar.', 'O selo da versão fica fixo no canto de baixo à direita, também nas telas de carregamento. Clicar nele pergunta se quer gerar o relatório de erro.', 'Painéis do menu (perfil, nuvem, espaço do navegador, clima e novidades) abrem e fecham com a mesma animação, e todos têm o X vermelho no mesmo lugar.', 'Apagar pasta: Cancelar cinza e Apagar pasta em vermelho; os itens voltam para o menu.', 'ADM: a barra lateral vai até o fundo, o X vermelho fica no canto e Conversas saiu.', 'Fundo novo de doces na ADM › Fundo.', 'Atualizar todos os sites: o menu fica desfocado com o carregamento dizendo que está atualizando.']],
     ['Grade de programas (2.17)', ['O Início da grade de programas voltou a ser uma casinha.']],
     ['Logo (2.16)', ['O logo do Problems na aba do menu e na barra de cima, no tamanho certo.', 'O Início da grade de programas também com o logo do Problems.']],
@@ -468,7 +469,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   const NOME_PROG = ((p => [['/animador/', 'ANIMADOR'], ['/editor/', 'EDITOR'], ['/modelador/blockbench', 'BLOCKBENCH'], ['/modelador/', 'MODELADOR'], ['/shorts/', 'SHORTS']].find(([k]) => p.startsWith(k))?.[1] || 'ESTÚDIO PROBLEMS')(location.pathname));
   const root = document.documentElement, inicio = performance.now();
   // CELESTE: título da tela única em linguagem simples ("Abrindo o Animador"), igual na saída do menu
-  const TITULO = (p => { const L = [['/animador/', 'o Animador'], ['/editor/', 'o Editor'], ['/modelador/blockbench', 'o Blockbench'], ['/modelador/', 'o Modelador'], ['/shorts/', 'os Shorts'], ['/publicacoes/', 'as Publicações'], ['/preparativos/', 'o Preparativos'], ['/cerebro/', 'o Cérebro'], ['/musicas/', 'as Músicas'], ['/jester/', 'o Jester Dreams']].find(([k]) => p.startsWith(k)); return L ? 'Abrindo ' + L[1] : 'Abrindo o Estúdio'; })(location.pathname);
+  const TITULO = (p => { const L = [['/animador/', 'o Animador'], ['/editor/', 'o Editor'], ['/modelador/blockbench', 'o Blockbench'], ['/modelador/', 'o Modelador'], ['/shorts/', 'os Shorts'], ['/publicacoes/', 'as Publicações'], ['/preparativos/', 'o Preparativos'], ['/cerebro/', 'o Cérebro'], ['/musicas/', 'as Músicas'], ['/aurora/', 'o Projeto Aurora'], ['/jester/', 'o Jester Dreams']].find(([k]) => p.startsWith(k)); return L ? 'Abrindo ' + L[1] : 'Abrindo o Estúdio'; })(location.pathname);
 
   // logo da tela de carregamento = o ícone do próprio programa (o mesmo da aba e do cabeçalho); sem programa, o do menu
   const LOGO_PROG = { ANIMADOR: '/animador/icones/simbolo.svg', EDITOR: '/editor/icone.svg', MODELADOR: '/modelador/icone.svg', SHORTS: '/shorts/icone-shorts-180.png', BLOCKBENCH: '/modelador/icone.svg' }[NOME_PROG] || '';
