@@ -32,7 +32,7 @@ window.EstudioVersao ||= { nome: '2.19', apelido: 'Rainbow Candy', em: '07/12/20
      a notificação aparece em qualquer página com Atualizar / Fechar (atualizar é opcional). Ponha  importante: true  aqui quando a versão
      consertar algo sério: a notificação volta a cada abertura até a pessoa atualizar. */
   novidades: [
-    ['Projeto Aurora (2.19)', ['Programa novo em BETA: Projeto Aurora, para animar em PNGTuber, com cenários do Blender.']],
+    ['Projeto Aurora (2.19)', ['Programa novo em BETA: Projeto Aurora, para animar em PNGTuber, com cenários do Blender.', 'Telas de carregamento: a porcentagem anda no ritmo do tempo que o programa costuma levar neste computador (não fica mais parada em 80%) e a frase diz o passo de verdade; se demorar mais que o normal, ela avisa.', 'Abrir um programa ficou mais rápido: o acesso usa o passe do Google já guardado em vez de pedir um novo toda vez.']],
     ['Rainbow Candy (2.18)', ['A versão ganhou nome: Rainbow Candy, junto do número em todo lugar.', 'O selo da versão fica fixo no canto de baixo à direita, também nas telas de carregamento. Clicar nele pergunta se quer gerar o relatório de erro.', 'Painéis do menu (perfil, nuvem, espaço do navegador, clima e novidades) abrem e fecham com a mesma animação, e todos têm o X vermelho no mesmo lugar.', 'Apagar pasta: Cancelar cinza e Apagar pasta em vermelho; os itens voltam para o menu.', 'ADM: a barra lateral vai até o fundo, o X vermelho fica no canto e Conversas saiu.', 'Fundo novo de doces na ADM › Fundo.', 'Atualizar todos os sites: o menu fica desfocado com o carregamento dizendo que está atualizando.']],
     ['Grade de programas (2.17)', ['O Início da grade de programas voltou a ser uma casinha.']],
     ['Logo (2.16)', ['O logo do Problems na aba do menu e na barra de cima, no tamanho certo.', 'O Início da grade de programas também com o logo do Problems.']],
@@ -405,11 +405,29 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   const calcula = () => {
     const falta = restante(), tot = feitos.size + falta, raw = tot ? feitos.size / tot : 0;
     const cap = document.readyState === 'loading' ? 72 : document.readyState === 'interactive' ? 90 : 98;
-    alvo = Math.max(alvo, Math.min(cap - 14, 4 + raw * (cap - 18))); // deixa folga para continuar andando
-    alvo = Math.max(alvo, Math.min(cap - 2, 80 * (1 - Math.exp(-performance.now() / 1800)))); // anda com o tempo também: não fica parada em 0% (05/11/2026)
+    const tm0 = performance.now(), arqs = Math.min(cap - 14, 4 + raw * (cap - 18)); // deixa folga para continuar andando
+    // com o tempo medido, os arquivos não empurram sozinhos: eles acabam rápido e o trabalho do programa (abrir projeto, nuvem) vinha depois, parado em 80%
+    alvo = Math.max(alvo, ESPERADO ? Math.min(arqs, 96 * tm0 / ESPERADO + 8) : arqs);
+    // RITMO MEDIDO (pedido da dona, 07/12/2026: a tela ficava parada em 80–90%): a página lembra quanto demorou para abrir da última vez
+    // (neste navegador) e anda nesse ritmo até 96%; sem medida ainda, usa a curva antiga
+    const tm = performance.now(); alvo = Math.max(alvo, Math.min(cap - 2, ESPERADO ? 96 * tm / ESPERADO : 80 * (1 - Math.exp(-tm / 1800))));
     // nunca fica parado: enquanto falta algo, vai andando devagarinho (cada vez mais devagar) sem passar do teto da fase
     const teto = falta || document.readyState !== 'complete' ? cap - 1 : cap;
     if (alvo < teto) alvo = Math.min(teto, alvo + (teto - alvo) * .0025 + .012);
+  };
+  // QUANTO DEMORA: média do tempo de abrir esta página (por programa, só neste navegador)
+  const CHAVE_T = 'ep-carga-ms', PROG_T = '/' + (location.pathname.split('/')[1] || '');
+  const ESPERADO = (() => { try { const v = +JSON.parse(localStorage.getItem(CHAVE_T) || '{}')[PROG_T]; return v > 300 && v < 60000 ? v : 0; } catch { return 0; } })();
+  const guardaTempo = ms => { try { const j = JSON.parse(localStorage.getItem(CHAVE_T) || '{}'); j[PROG_T] = Math.round(j[PROG_T] ? j[PROG_T] * .6 + ms * .4 : ms); localStorage.setItem(CHAVE_T, JSON.stringify(j)); } catch { } };
+  // A FRASE DA TELA (pedido da dona, 07/12/2026): diz em português simples o passo real, sem nome de arquivo; se passar muito do normal, avisa
+  const frase = () => {
+    let f = etapa;
+    if (!f) { const tar = [...pend.values()].filter(v => v.startsWith('\u0001')); if (tar.length) f = tar[tar.length - 1].slice(1); }
+    if (!f) { const nuvem = [...pend.values()].some(v => /(^|\.)(turma-ia|sons-problems|estudio-reserva)\./i.test((() => { try { return new URL(v).hostname; } catch { return ''; } })()));
+      const imgsF = [...pendEls].filter(e => e.tagName === 'IMG').length, arqF = pend.size + pendEls.size - imgsF, tot = feitos.size + arqF;
+      f = nuvem ? 'Baixando os dados da nuvem…' : arqF ? `Baixando o programa e os dados (${Math.min(feitos.size, tot)} de ${tot})` : imgsF ? `Carregando as imagens (${imgsOk} de ${imgsOk + imgsF})` : document.readyState !== 'complete' ? 'Montando a tela…' : 'Quase pronto…'; }
+    const tm = performance.now(); if (ESPERADO && tm > ESPERADO * 1.6 + 2500 && mostrado < 100) f = f.replace(/…$/, '') + ` · está demorando mais que o normal (${Math.round(tm / 1000)} s)`;
+    return f;
   };
   const texto = () => {
     if (etapa) return etapa;
@@ -424,6 +442,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
     const t = texto();
     document.querySelectorAll('[data-ep-pct]').forEach(e => e.textContent = Math.round(mostrado) + '%');
     document.querySelectorAll('[data-ep-arq]').forEach(e => { if (e.textContent !== t) e.textContent = t; });
+    const fr = frase(); document.querySelectorAll('[data-ep-frase]').forEach(e => { if (e.textContent !== fr) e.textContent = fr; });
     document.querySelectorAll('[data-ep-barra]').forEach(e => e.style.width = mostrado.toFixed(1) + '%');
     document.querySelectorAll('#estudio-porta, .login, #turma-login').forEach(e => e.style.setProperty('--ep-p', mostrado.toFixed(1))); // anel do carregamento
     pintaNuvem(); // a nuvem também na tela que nasceu depois
@@ -436,7 +455,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
   agenda(); document.addEventListener('readystatechange', muda);
   let esperando = null;
   window.EstudioProgresso = {
-    get pct() { return Math.round(mostrado); }, get texto() { return texto(); },
+    get pct() { return Math.round(mostrado); }, get texto() { return texto(); }, get frase() { return frase(); },
     etapa(t) { etapa = String(t || ''); muda(); },
     // SINCRONIZAR COM A NUVEM: envolva a chamada real que confere/baixa a última versão; a nuvem só aparece se passar de 0,3 s
     sincroniza(p, txt) { if (!p?.then) return p; nvN++; let feito = false; const fim = () => { if (feito) return; feito = true; nvN = Math.max(0, nvN - 1); if (!nvN && naNuvem) { naNuvem = false; pintaNuvem(); } };
@@ -452,7 +471,7 @@ html[data-tema="claro"] :root:root .ep-nov ul{background:#f5f5f7}
         // FECHA EM 100% (pedido da dona, 05/11/2026): antes pulava de onde estava (às vezes 0%) para sumir na hora. Agora a barra corre
         // até 100% em ~0,4 s e só então a tela sai (mesmo que seja só para fazer sentido aos olhos)
         const fim = () => { clearInterval(t); alvo = 100; const de = mostrado, t0 = performance.now(); let foi = false;
-          const acaba = () => { if (foi) return; foi = true; mostrado = 100; pinta(); etapa = ''; esperando = null; setTimeout(() => { if (!esperando) { ativo = false; mo.disconnect(); } }, 500); setTimeout(ok, 90); };
+          const acaba = () => { if (foi) return; foi = true; mostrado = 100; if (!acaba.g) { acaba.g = 1; guardaTempo(performance.now()); } pinta(); etapa = ''; esperando = null; setTimeout(() => { if (!esperando) { ativo = false; mo.disconnect(); } }, 500); setTimeout(ok, 90); };
           const anda = () => { if (foi) return; const k = Math.min(1, (performance.now() - t0) / 400); mostrado = de + (100 - de) * (1 - (1 - k) * (1 - k)); pinta(); if (k < 1) requestAnimationFrame(anda); else acaba(); };
           if (de >= 99) acaba(); else { anda(); setTimeout(acaba, 700); } }; // aba escondida (sem desenho): termina pelo relógio
         const t = setInterval(() => { calcula(); muda();
@@ -577,7 +596,7 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const el = document.createElement('div');
   el.id = 'estudio-porta'; el.classList.add('m2'); try { const ic = window.EstudioIcones, id = ic?.atual?.(), cor = id && ic.config?.()?.[id]?.fg; el.style.setProperty('--ep-cor', /^#[0-9a-f]{6}$/i.test(cor || '') ? cor : '#5cc4ff'); } catch { } // carregamento novo (12/11/2026): foto escurecida, ícone pulando, porcentagem e uma frase el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="ep-c"><div class="ep-lg${LOGO_EP || LOGO_PROG ? ' ep-prog' : ''}">${logoHtml()}</div><div class="ep-nm">${esc(TITULO)}</div><div class="ep-sb">Estúdio Problems</div><div class="ep-br"><i data-ep-barra></i></div><div class="ep-pc"><b data-ep-pct>0%</b><span data-ep-arq></span></div><div class="ep-m" data-m>Carregando</div></div>`;
+  el.innerHTML = `<div class="ep-c"><div class="ep-lg${LOGO_EP || LOGO_PROG ? ' ep-prog' : ''}">${logoHtml()}</div><div class="ep-nm">${esc(TITULO)}</div><div class="ep-sb">Estúdio Problems</div><div class="ep-br"><i data-ep-barra></i></div><div class="ep-pc"><b data-ep-pct>0%</b><span data-ep-arq></span></div><div class="ep-m" data-m data-ep-frase>Abrindo…</div></div>`;
   // entra já, antes do <body> existir; quando o <body> chega, a tela passa para dentro dele (fica por cima de tudo)
   root.appendChild(el);
   const paraBody = () => { if (document.body && el.parentNode !== document.body) document.body.appendChild(el); };
@@ -593,12 +612,12 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
   window.EstudioCarregando = {
     segurar() { seguros++; },
     pronto() { seguros = Math.max(0, seguros - 1); talvez(); },
-    mensagem(t) { const m = el.querySelector('[data-m]'); if (m) m.textContent = String(t ?? ''); },
+    mensagem(t) { if (window.EstudioProgresso) return window.EstudioProgresso.etapa(t); const m = el.querySelector('[data-m]'); if (m) m.textContent = String(t ?? ''); }, // a frase passa pelo motor (não é apagada por ele)
     fechar: fecha,
     // TELA DE ERRO: o programa chama quando não conseguiu abrir. Mostra a mensagem (texto puro), "Ir para o menu",
     // o botão "Gerar relatório de suporte" e o selo da versão. Não libera nem bloqueia nada (quem decide é o porteiro).
     erro(t) { foi = true; el.classList.remove('ep-saindo'); el.classList.add('ep-erro'); if (!el.isConnected) (document.body || root).appendChild(el);
-      const m = el.querySelector('[data-m]'); m.textContent = String(t ?? 'Não consegui abrir o programa.').slice(0, 300);
+      const m = el.querySelector('[data-m]'); m.removeAttribute('data-ep-frase'); m.textContent = String(t ?? 'Não consegui abrir o programa.').slice(0, 300);
       const a = document.createElement('a'); a.className = 'ep-bt'; a.href = '/'; a.textContent = 'Ir para o menu'; m.append(document.createElement('br'), a);
       window.EstudioSuporte?.poe(m); },
   };

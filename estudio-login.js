@@ -169,7 +169,9 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
     return el;
   };
   let aberto = false; // depois de liberar, nenhuma mensagem atrasada recria a tela de espera por cima da página
-  const mostra = (html) => { if (aberto) return; const el = porta(); el.classList.toggle('ep-erro', html.includes('class="e"')); el.querySelector('[data-m]').innerHTML = html.replace('<span class="s"></span>', ''); }; // aparece já, sem esperar a página
+  // diz(t): o passo real do login na frase da tela (pelo motor, que junta a % e avisa se demorar); sem o motor, escreve direto
+  const diz = t => { if (aberto) return; const P = window.EstudioProgresso, m = porta().querySelector('[data-m]'); if (P) { m.setAttribute('data-ep-frase', ''); P.etapa(t); } else m.textContent = t; };
+  const mostra = (html) => { if (aberto) return; const el = porta(); el.classList.toggle('ep-erro', html.includes('class="e"')); const m = el.querySelector('[data-m]'); m.removeAttribute('data-ep-frase'); m.innerHTML = html.replace('<span class="s"></span>', ''); }; // aparece já, sem esperar a página
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // RELATÓRIO DE SUPORTE na tela de erro: mora no /estudio-carregando.js (carrega se a página ainda não tiver)
   const suporte = c => { const f = () => window.EstudioSuporte?.poe(c, { publico: true }); if (window.EstudioSuporte) return f();
@@ -196,21 +198,24 @@ html[data-tema="claro"] #estudio-porta.m2::before{background:radial-gradient(260
   API.pronto = (async () => {
     mostra('<span class="s"></span>Conferindo seu acesso…');
     try {
-      if (!window.firebase?.auth) { await carrega('firebase-app-compat.js'); await carrega('firebase-auth-compat.js'); }
+      if (!window.firebase?.auth) { diz('Carregando o login do Google…'); await carrega('firebase-app-compat.js'); await carrega('firebase-auth-compat.js'); }
       try { await window.EstudioPasse?.pronto; } catch { } // veio do outro endereço com o login junto (estudio-conta.js)
       if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
-      auth = firebase.auth();
+      auth = firebase.auth(); diz('Lendo a sua conta neste navegador…');
       await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       const user = await new Promise(r => { const u = auth.onAuthStateChanged(x => { u(); r(x); }); });
       if (!user) { mostra('<span class="s"></span>Abrindo o login…'); location.replace(menuUrl(true)); return new Promise(() => { }); }
-      let r; try { r = await fetch(CFG.servidor + '/quem', { headers: { authorization: 'Bearer ' + await user.getIdToken(true) }, cache: 'no-store' }); }
+      // getIdToken() sem forçar (07/12/2026): usa o passe guardado enquanto vale (o Google renova sozinho perto de vencer); forçar custava
+      // ~1 s a cada abertura. Quem decide o acesso continua sendo o servidor (/quem)
+      diz('Conferindo a sua permissão no Estúdio…');
+      let r; try { r = await fetch(CFG.servidor + '/quem', { headers: { authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' }); }
       catch { throw new Error(`Não consegui falar com o servidor. Se a internet estiver ok, falta liberar este site na Cloudflare: coloque ${location.origin} na variável ORIGENS do worker turma-ia.`); }
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.email) {
         if (r.status === 401 || r.status === 403) { try { await auth.signOut(); } catch { } }
         throw new Error(j.error?.message || 'Esta conta não tem acesso ao Estúdio Problems.');
       }
-      API.email = j.email;
+      API.email = j.email; diz(''); // daqui em diante a frase mostra o que o programa ainda está baixando
       // a página aparece por baixo e a tela de carregamento some com fade (só visual: o acesso já foi conferido acima)
       const abre = () => { if (NOME_PROG === 'JESTER DREAMS' && performance.now() < 950) { setTimeout(abre, 950 - performance.now()); return; } aberto = true; const pt = document.getElementById('estudio-porta'); root.classList.remove('estudio-trancado'); if (pt) requestAnimationFrame(() => requestAnimationFrame(() => { pt.classList.add('ep-saindo'); setTimeout(() => pt.remove(), 380); })); /* espera o programa desenhar por baixo */ document.dispatchEvent(new CustomEvent('estudio-login', { detail: { email: j.email } }));
         API.perfil().then(p => document.dispatchEvent(new CustomEvent('estudio-perfil', { detail: p }))); };
