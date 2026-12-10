@@ -340,20 +340,27 @@ async function nuvemUso(req, env, url) {
   const quem = async email => { if (!email) return {}; email = String(email).toLowerCase(); if (/^u[0-9a-f]{16}$/.test(email)) email = (await emailDoCodigo(env, email)) || email; // o turma-ia já manda o código no lugar do e-mail
     if (!perfis.has(email)) { const p = await lePerfil(env, email);
     perfis.set(email, { porNome: p.nome || p.google?.nome || (email.includes('@') ? mascara(email) : 'Alguém da equipe'), porFoto: p.fotoV ? '/pessoa/foto?u=' + (await codigoU(email)) + '&v=' + p.fotoV : (p.google?.foto || null) }); } return perfis.get(email); }; // /pessoa/foto: qualquer pessoa da equipe vê (a /acesso/foto é só do ADM)
-  const PROJ = { personagens: 'Animador', cenarios: 'Animador', menu: 'Menu do Estúdio', fotos: 'Menu do Estúdio', acesso: 'Menu do Estúdio', conhecimento: 'Shorts', equipe: 'Geral', outros: 'Geral', musicas: 'Músicas', banco: 'Geral' };
+  // 10/12/2026 (pedido da dona): as animações, o Jester e os Preparativos ganharam nome próprio; antes caíam todos em "Outros" (2,9 GB sem explicação)
+  const PROJ = { personagens: 'Animador', cenarios: 'Animador', animacoes: 'Animador', menu: 'Menu do Estúdio', fotos: 'Menu do Estúdio', acesso: 'Menu do Estúdio', conhecimento: 'Shorts', equipe: 'Geral', outros: 'Geral', musicas: 'Músicas', banco: 'Geral', jester: 'Jester Dreams', preparativos: 'Preparativos', publicacoes: 'Publicações' };
   const G = {}, grupo = (id, nome) => G[id] || (G[id] = { id, nome, projeto: PROJ[id] || 'Geral', bytes: 0, n: 0, itens: [] });
-  const NOMES = { cenarios: 'Cenários', menu: 'Fundos e links do menu', equipe: 'Arquivos da equipe', conhecimento: 'Conhecimento dos Shorts', acesso: 'Lista de quem entra' };
-  const pers = {};
+  const NOMES = { cenarios: 'Cenários', animacoes: 'Animações do Animador', jester: 'Projetos do Jester Dreams', preparativos: 'Roteiros e gravações dos Preparativos', publicacoes: 'Lista do Publicações', menu: 'Fundos e links do menu', equipe: 'Arquivos da equipe', conhecimento: 'Conhecimento dos Shorts', acesso: 'Lista de quem entra' };
+  const pers = {}, anims = {};
   for (const it of j.itens || []) {
     const tam = +it.tam || 0, raiz = it.k.split('/')[0];
     if (it.k === 'personagens/pastas.json') continue; // as pastas da biblioteca do Animador (não é um personagem)
+    // ANIMAÇÕES: uma linha por animação (antes eram milhares de arquivos soltos em "Outros"); apagar só pelo Animador, que também tira das pastas
+    if (raiz === 'animacoes' && it.k.split('/').length >= 3) {
+      const id = it.k.split('/')[1], g = grupo('animacoes', NOMES.animacoes), c = anims[id] || (anims[id] = { nome: 'Animação sem nome', bytes: 0, n: 0, em: null, por: null });
+      c.bytes += tam; c.n++; if (it.k.endsWith('/projeto.json')) { if (it.nome) c.nome = it.nome; c.por = it.por; c.em = it.em; } g.bytes += tam; continue;
+    }
     if (raiz === 'personagens') {
       const slug = it.k.split('/')[1] || '?', g = grupo('personagens', 'Personagens'), c = pers[slug] || (pers[slug] = { nome: humano(slug), bytes: 0, n: 0, em: null, por: null, imagens: 0 });
       c.ref = 'k:personagens/' + slug + '/'; (c.arqs || (c.arqs = [])).push({ k: it.k, tam, tipo: it.tipo || '' }); c.bytes += tam; c.n++; if (/\/img\//.test(it.k)) c.imagens++; if (it.k.endsWith('personagem.json')) { if (it.nome) c.nome = it.nome; c.por = it.por; c.em = it.em; } g.bytes += tam; continue;
     }
     const g = grupo(NOMES[raiz] ? raiz : 'outros', NOMES[raiz] || 'Outros'); g.bytes += tam; g.n++;
-    g.itens.push({ nome: it.nome || it.k.split('/').pop().replace(/^\d{10,}_/, ''), bytes: tam, tipo: it.tipo || '', em: it.em || null, ia: !!it.ia, ...(['acesso/extras', 'menu/links'].includes(it.k) ? { protegido: raiz === 'acesso' ? 'Mude na aba Quem pode entrar' : 'Mude na aba Botões' } : { ref: 'k:' + it.k }), ...(await quem(it.por)) });
+    g.itens.push({ nome: it.nome || it.k.split('/').pop().replace(/^\d{10,}_/, ''), bytes: tam, tipo: it.tipo || '', em: it.em || null, ia: !!it.ia, ...(['acesso/extras', 'menu/links'].includes(it.k) ? { protegido: raiz === 'acesso' ? 'Mude na aba Quem pode entrar' : 'Mude na aba Botões' } : /^(animacoes|preparativos)\/pastas\.json$/.test(it.k) ? { nome: 'Pastas da biblioteca', protegido: 'Mude as pastas pelo próprio programa' } : { ref: 'k:' + it.k }), ...(await quem(it.por)) });
   }
+  for (const c of Object.values(anims)) { const g = G.animacoes; g.n++; g.itens.push({ nome: c.nome, bytes: c.bytes, tipo: 'animacao', info: `${c.n} arquivo${c.n === 1 ? '' : 's'}`, em: c.em, protegido: 'Apague pelo Animador (Remover da nuvem)', ...(await quem(c.por)) }); }
   for (const c of Object.values(pers)) { const g = G.personagens; g.n++; g.itens.push({ nome: c.nome, bytes: c.bytes, tipo: 'personagem', ref: c.ref, arqs: c.arqs || [], info: `${c.imagens} imagens`, em: c.em, ...(await quem(c.por)) }); }
   // fotos de perfil (KV PERFIS, mesma conta da Cloudflare: o 1 GB grátis é dividido entre todos)
   if (env.PERFIS) {
