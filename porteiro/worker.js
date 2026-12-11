@@ -341,9 +341,9 @@ async function nuvemUso(req, env, url) {
     if (!perfis.has(email)) { const p = await lePerfil(env, email);
     perfis.set(email, { porNome: p.nome || p.google?.nome || (email.includes('@') ? mascara(email) : 'Alguém da equipe'), porFoto: p.fotoV ? '/pessoa/foto?u=' + (await codigoU(email)) + '&v=' + p.fotoV : (p.google?.foto || null) }); } return perfis.get(email); }; // /pessoa/foto: qualquer pessoa da equipe vê (a /acesso/foto é só do ADM)
   // 10/12/2026 (pedido da dona): as animações, o Jester e os Preparativos ganharam nome próprio; antes caíam todos em "Outros" (2,9 GB sem explicação)
-  const PROJ = { personagens: 'Animador', cenarios: 'Animador', animacoes: 'Animador', menu: 'Menu do Estúdio', fotos: 'Menu do Estúdio', acesso: 'Menu do Estúdio', conhecimento: 'Shorts', equipe: 'Geral', outros: 'Geral', musicas: 'Músicas', banco: 'Geral', jester: 'Jester Dreams', preparativos: 'Preparativos', publicacoes: 'Publicações' };
+  const PROJ = { personagens: 'Animador', cenarios: 'Animador', animacoes: 'Animador', aurora: 'Projeto Aurora', palcos: 'Projeto Aurora', menu: 'Menu do Estúdio', fotos: 'Menu do Estúdio', acesso: 'Menu do Estúdio', conhecimento: 'Shorts', equipe: 'Geral', outros: 'Geral', musicas: 'Músicas', banco: 'Geral', jester: 'Jester Dreams', preparativos: 'Preparativos', publicacoes: 'Publicações' };
   const G = {}, grupo = (id, nome) => G[id] || (G[id] = { id, nome, projeto: PROJ[id] || 'Geral', bytes: 0, n: 0, itens: [] });
-  const NOMES = { cenarios: 'Cenários', animacoes: 'Animações do Animador', jester: 'Projetos do Jester Dreams', preparativos: 'Roteiros e gravações dos Preparativos', publicacoes: 'Lista do Publicações', menu: 'Fundos e links do menu', equipe: 'Arquivos da equipe', conhecimento: 'Conhecimento dos Shorts', acesso: 'Lista de quem entra' };
+  const NOMES = { cenarios: 'Cenários', animacoes: 'Animações do Animador', aurora: 'Projetos do Aurora', palcos: 'Palcos mudados no Aurora', jester: 'Projetos do Jester Dreams', preparativos: 'Roteiros e gravações dos Preparativos', publicacoes: 'Lista do Publicações', menu: 'Fundos e links do menu', equipe: 'Arquivos da equipe', conhecimento: 'Conhecimento dos Shorts', acesso: 'Lista de quem entra' };
   const pers = {}, anims = {};
   for (const it of j.itens || []) {
     const tam = +it.tam || 0, raiz = it.k.split('/')[0];

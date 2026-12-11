@@ -1309,7 +1309,7 @@ async function cerebro(req, env, login, path, cors) {
 const DEPS_CONECTOR = { cerebro, confereLogin, pode, semEmail, permId, permModelo, permSem, permBloq, extrasAcesso, baseFixa, ehAdmin, planoEstado, planoPausado,
   cors: (req, env) => { const origin = req.headers.get('origin') || '', origens = (env.ORIGENS || '*').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean), liberado = origens.includes('*') || origens.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
     return { 'access-control-allow-origin': liberado ? (origin || '*') : 'null', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'access-control-max-age': '86400', vary: 'origin' }; } };
-const LISTA_ANIM = new Map(); // 'animacoes' | 'jester' → { t, j }
+const LISTA_ANIM = new Map(); // 'animacoes' | 'jester' | 'aurora' | 'palcos' → { t, j }
 export default {
   async fetch(req, env, ctx) {
     if (env.PORTA === '1') {
@@ -1664,11 +1664,13 @@ export default {
     //   GET    /animacoes/arquivo?k=…    → o arquivo · PUT/POST → salva (até 25 MB) · DELETE → apaga (pasta inteira = só ADM)
     // JESTER DREAMS (programa de TESTE, decisão do dono, 31/10/2026): mesmas regras das animações, na pasta "jester/<id>/"
     //   (GET /jester, /jester/arquivo?k=jester/<id>/projeto.json …) — separado das animações do Animador.
-    if (p0 === '/animacoes' || p0 === '/animacoes/arquivo' || p0 === '/jester' || p0 === '/jester/arquivo') {
-      const BA = p0.startsWith('/jester') ? 'jester' : 'animacoes';
+    // PROJETO AURORA (decisão da dona, 11/12/2026): os projetos em "aurora/<id>/" e os palcos mudados em "palcos/<id>/", com as mesmas regras
+    //   (toda a equipe vê; tira da nuvem quem mandou ou um ADM). Acesso pelo programa "aurora".
+    if (/^\/(animacoes|jester|aurora|palcos)(\/arquivo)?$/.test(p0)) {
+      const BA = p0.split('/')[1];
       if (!env.FIREBASE_PROJECT_ID || !login.email) return json({ error: { type: 'login', message: 'Entre com sua conta Google.' } }, 401, cors);
       if (!env.EQUIPE) return json({ error: { type: 'sem_kv', message: 'Falta o KV da equipe (binding EQUIPE) no worker.' } }, 501, cors);
-      if (!(await pode(env, login.email, BA === 'jester' ? 'jester' : 'animador'))) return p0 === '/' + BA && req.method === 'GET' ? json({ itens: [] }, 200, { ...cors, 'cache-control': 'no-store' }) : json({ error: { type: 'permissao', message: 'O seu cargo não tem acesso a este programa.' } }, 403, cors); // NÍVEIS DE ACESSO
+      if (!(await pode(env, login.email, BA === 'jester' ? 'jester' : BA === 'animacoes' ? 'animador' : 'aurora'))) return p0 === '/' + BA && req.method === 'GET' ? json({ itens: [] }, 200, { ...cors, 'cache-control': 'no-store' }) : json({ error: { type: 'permissao', message: 'O seu cargo não tem acesso a este programa.' } }, 403, cors); // NÍVEIS DE ACESSO
       const q = new URL(req.url).searchParams, k = q.get('k') || '';
       const KA = new RegExp('^' + BA + '\\/(pastas\\.json|[A-Za-z0-9_-]{2,40}\\/(projeto\\.json|thumb\\.jpg|arq\\/[A-Za-z0-9._~%-]{1,300}))$'), /* pastas.json = pastas das animações da nuvem (toda a equipe muda) */ KAD = new RegExp('^' + BA + '\\/[A-Za-z0-9_-]{2,40}\\/$');
       const listar = async (prefix) => { const out = []; let cur; do { const r = await env.EQUIPE.list({ prefix, cursor: cur }); for (const x of r.keys) out.push({ k: x.name, ...(x.metadata || {}) }); cur = r.list_complete ? null : r.cursor; } while (cur); return out; };
